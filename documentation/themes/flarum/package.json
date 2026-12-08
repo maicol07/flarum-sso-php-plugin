@@ -5,7 +5,7 @@
         "watch": "webpack --mode development --watch"
     },
     "devDependencies": {
-        "@babel/core": "^7.26.0",
+        "@babel/core": "^7.29.17",
         "@babel/polyfill": "^7.12.1",
         "@babel/preset-env": "^7.26.0",
         "@babel/preset-react": "^7.25.9",
