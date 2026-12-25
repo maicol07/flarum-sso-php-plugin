@@ -5,6 +5,7 @@ use Maicol07\SSO\Addons\Groups;
 
 // Note: Since this is called from the example folder, the vendor folder is located in the previous tree level
 require_once __DIR__.'/../vendor/autoload.php';
+require_once __DIR__.'/session.php';
 
 // Dummy users
 $users = [
@@ -22,7 +23,11 @@ $users = [
 $username = $_POST['username'] ?? '';
 $password = $_POST['password'] ?? '';
 
-if (! empty(Arr::get($users, $username)) && Arr::get($users, "$username.password") === $password) {
+if (is_csrf_token_valid() && ! empty(Arr::get($users, $username)) && Arr::get($users, "$username.password") === $password) {
+    // Log the user in the website
+    session_regenerate_id(true);
+    $_SESSION['username'] = $username;
+
     require_once __DIR__.'/flarum.php';
     /** @var $flarum <-- Fix PHPStorm hints */
 
@@ -93,6 +98,7 @@ if (! empty(Arr::get($users, $username)) && Arr::get($users, "$username.password
         </div>
         <div class="column">
             <form method="post">
+                <?php echo csrf_field() ?>
                 <label class="label" for="username">Username</label>
                 <input id="username" type="text" class="input" name="username" placeholder="Username">
 

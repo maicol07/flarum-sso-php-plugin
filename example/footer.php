@@ -17,7 +17,7 @@
                 </a>
             </p>
             <p class="control">
-                <a class="button is-danger" href="delete.php?username=user">
+                <a class="button is-danger" href="delete.php">
                     Delete user
                 </a>
             </p>

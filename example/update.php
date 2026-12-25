@@ -5,13 +5,17 @@ use Maicol07\SSO\Addons\Groups;
 
 // Note: Since this is called from the example folder, the vendor folder is located in the previous tree level
 require_once __DIR__.'/../vendor/autoload.php';
+require_once __DIR__.'/session.php';
 
-if (Arr::exists($_POST, 'username')) {
+// The users can update only themselves
+$username = $_SESSION['username'] ?? null;
+
+if ($username !== null && is_csrf_token_valid()) {
     require_once __DIR__.'/flarum.php';
     /** @var $flarum <-- Fix PHPStorm hints */
 
     // Create the user to work with
-    $flarum_user = $flarum->user(Arr::get($_POST, 'username'));
+    $flarum_user = $flarum->user($username);
 
     // Check if user exists in flarum
     if (! empty($flarum_user->id)) {
@@ -36,6 +40,8 @@ if (Arr::exists($_POST, 'username')) {
     } else {
         $success = false;
     }
+} elseif ($_POST !== []) {
+    $success = false;
 }
 ?>
 <!DOCTYPE html>
@@ -52,12 +58,16 @@ if (Arr::exists($_POST, 'username')) {
     <div class="box" style="margin-top: 25px;">
         <h1 class="title">Update user</h1>
 
+        <?php if ($username === null) { ?>
+            <p class="mb-3"><a href="index.php">Login</a> to update your user</p>
+        <?php } else { ?>
         <form method="post">
+            <?php echo csrf_field() ?>
             <p class="mb-3">Note: This is only a test, so the infos you can edit here are limited!</p>
             <div class="columns">
                 <div class="column">
                     <label class="label" for="username">Username (doesn't change)</label>
-                    <input id="username" type="text" class="input" name="username" placeholder="Username">
+                    <input id="username" type="text" class="input" value="<?php echo htmlspecialchars($username) ?>" disabled>
 
                     <label class="label" for="nickname">Nickname</label>
                     <input id="nickname" type="text" class="input" name="nickname" placeholder="Nickname">
@@ -73,6 +83,7 @@ if (Arr::exists($_POST, 'username')) {
             <button class="button is-centered is-center" type="submit" style="display: block; margin: 0 auto;">Update
             </button>
         </form>
+        <?php } ?>
 
         <?php if (isset($flarum) && ! empty($success)) { ?>
             <div class="notification is-success">
@@ -80,7 +91,7 @@ if (Arr::exists($_POST, 'username')) {
                 Successfully updated! Click the button below to go to Flarum user!
                 <br>
                 <a class="button is-rounded mt-5"
-                   href="<?php echo htmlspecialchars($flarum->url.(isset($_POST['username']) ? '/u/'.rawurlencode($_POST['username']) : '')) ?>"
+                   href="<?php echo htmlspecialchars($flarum->url.'/u/'.rawurlencode($username)) ?>"
                    style="display: block; margin: 0 auto; width: max-content;">
                     Go to user in Flarum
                 </a>
