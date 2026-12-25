@@ -16,6 +16,8 @@ trait Auth
      */
     public function login(): bool
     {
+        $this->flarum->setCurrentUser($this);
+
         $r = $this->flarum->filter_hook('replace_login', null);
         if ($r !== -1) {
             return $r;
@@ -72,6 +74,8 @@ trait Auth
      */
     public function signup(): bool
     {
+        $this->flarum->setCurrentUser($this);
+
         $r = $this->flarum->filter_hook('replace_signup', null);
         if ($r !== -1) {
             return $r;

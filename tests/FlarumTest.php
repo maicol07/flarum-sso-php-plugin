@@ -40,10 +40,36 @@ it('logs out replacing the token cookies with the logout one', function (): void
         ->and(RecorderAddon::$calls)->toBe([['afterLogout', [true, true]]]);
 });
 
-it('keeps the first user it was asked for', function (): void {
-    $flarum = flarum([userResponse()]);
+it('returns the requested user, or the current one without a username', function (): void {
+    $flarum = flarum([userResponse(), userResponse(6, 'alice')], $history);
+    $bob = $flarum->user('Bob');
 
-    expect($flarum->user('bob'))->toBe($flarum->user('alice'));
+    expect($flarum->user())->toBe($bob)
+        ->and($flarum->user('Bob'))->toBe($bob)
+        ->and($flarum->user('bob'))->toBe($bob);
+
+    $alice = $flarum->user('alice');
+    expect($alice->id)->toBe(6)
+        ->and($flarum->user())->toBe($alice)
+        ->and($history)->toHaveCount(2);
+});
+
+it('keeps the user while it is being renamed', function (): void {
+    $flarum = flarum([userResponse()]);
+    $user = $flarum->user('bob');
+    $user->attributes->username = 'robert';
+
+    expect($flarum->user('bob'))->toBe($user)
+        ->and($flarum->user('robert'))->toBe($user);
+});
+
+it('makes the acting user the current one', function (): void {
+    $flarum = flarum([userResponse(), userResponse(6, 'alice'), userResponse()]);
+    $bob = $flarum->user('bob');
+    $flarum->user('alice');
+    $bob->update();
+
+    expect($flarum->user())->toBe($bob);
 });
 
 it('lists the users of all the pages', function (mixed $filters, array $expected): void {

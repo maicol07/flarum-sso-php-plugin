@@ -113,13 +113,26 @@ class Flarum
         return $deleted && $created;
     }
 
+    /**
+     * Gets the user with the given username, or the current one (the last requested or acting) without it
+     */
     public function user(?string $username = null): User
     {
-        if (! $this->user instanceof User) {
+        if (! $this->user instanceof User || (! in_array($username, [null, ''], true) && ! $this->user->isNamed($username))) {
             $this->user = new User($username, $this);
         }
 
         return $this->user;
+    }
+
+    /**
+     * Sets the user returned by user(), so that the hooks act on the right one
+     *
+     * @internal
+     */
+    public function setCurrentUser(User $user): void
+    {
+        $this->user = $user;
     }
 
     /**

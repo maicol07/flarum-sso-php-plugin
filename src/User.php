@@ -31,7 +31,7 @@ class User
     /** @var bool */
     public $isAdmin = false;
 
-    public function __construct(?string $username, private Flarum $flarum)
+    public function __construct(private ?string $username, private Flarum $flarum)
     {
         $this->attributes = new Attributes;
         $this->relationships = new Relationships;
@@ -51,6 +51,8 @@ class User
      */
     public function update(): bool
     {
+        $this->flarum->setCurrentUser($this);
+
         if ($this->id === null || $this->id === 0) {
             // The fetch overwrites the pending changes. The username is excluded since it's the search key, not a change
             $attributes = Arr::except($this->getDirtyAttributes(), 'username');
@@ -92,6 +94,8 @@ class User
      */
     public function delete(): bool
     {
+        $this->flarum->setCurrentUser($this);
+
         $this->flarum->action_hook('before_delete');
 
         // Logout the user
@@ -165,6 +169,20 @@ class User
         $this->relationships->clearDirty();
 
         return true;
+    }
+
+    /**
+     * Checks if the user was requested with the given username or has it now (they can differ after a rename)
+     *
+     * @internal
+     */
+    public function isNamed(string $username): bool
+    {
+        return in_array(
+            strtolower($username),
+            [strtolower((string) $this->username), strtolower((string) $this->attributes->username)],
+            true
+        );
     }
 
     public function getAttributes(): array
