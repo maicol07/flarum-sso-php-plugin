@@ -156,9 +156,7 @@ class User
         $groups = $user->relationships['groups'] ?? [];
 
         // Admin?
-        if (array_key_exists(1, $groups)) {
-            $this->isAdmin = true;
-        }
+        $this->isAdmin = array_key_exists(1, $groups);
 
         // Set groups
         $this->relationships->groups = array_values(array_map(

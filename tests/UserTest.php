@@ -21,6 +21,14 @@ it('marks as admin only the members of group 1', function (): void {
     expect(flarum([userResponse(groupId: 4, groupName: 'Mods')])->user('bob')->isAdmin)->toBeFalse();
 });
 
+it('updates the admin status on every fetch', function (): void {
+    $user = flarum([userResponse(), userResponse(groupId: 4, groupName: 'Mods')])->user('bob');
+    $user->fetch();
+
+    expect($user->isAdmin)->toBeFalse()
+        ->and($user->getRelationships())->toBe(['groups' => ['Mods']]);
+});
+
 it('has no id when the user does not exist', function (): void {
     expect(flarum([new Response(404)])->user('bob')->id)->toBeNull();
 });
