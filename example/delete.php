@@ -4,11 +4,15 @@
 require_once __DIR__.'/../vendor/autoload.php';
 require_once __DIR__.'/flarum.php';
 /** @var $flarum <-- Fix PHPStorm hints */
+$username = $_POST['username'] ?? $_GET['username'] ?? '';
 
-// Delete the user
-$success = $flarum->user($_GET['username'])->delete();
+// Delete the user, only on POST since a GET must not change anything.
+// WARNING! In your website, check also that who sends the request is allowed to delete the user!
+if (isset($_POST['username'])) {
+    $success = $flarum->user($username)->delete();
+}
 
-if (! empty($_GET['redirect'])) {
+if (isset($success) && ! empty($_GET['redirect'])) {
     $flarum->redirect();
 }
 
@@ -26,15 +30,21 @@ if (! empty($_GET['redirect'])) {
 <div class="box" style="margin-top: 25px;">
     <h1 class="title">Delete user</h1>
 
-    <?php if (isset($flarum) && ! empty($success)) { ?>
+    <form method="post" class="mb-3">
+        <label class="label" for="username">Username</label>
+        <input id="username" type="text" class="input" name="username" value="<?php echo htmlspecialchars($username) ?>" required>
+        <button class="button is-danger mt-3" type="submit">Delete</button>
+    </form>
+
+    <?php if (! empty($success)) { ?>
         <div class="notification is-success">
             <button class="delete"></button>
-            <?php echo "Successfully deleted {$_GET['username']}"; ?><br>
+            <?php echo 'Successfully deleted '.htmlspecialchars($username); ?><br>
         </div>
-    <?php } elseif (isset($flarum) && empty($success)) { ?>
+    <?php } elseif (isset($success)) { ?>
         <div class="notification is-danger">
             <button class="delete"></button>
-            <?php echo "Something went wrong while deleting {$_GET['username']} :("; ?><br><br>
+            <?php echo 'Something went wrong while deleting '.htmlspecialchars($username).' :('; ?><br><br>
             Check if one of this common error cases has occurred:
             <ul>
                 <li>Username has not been typed correctly</li>
@@ -45,7 +55,7 @@ if (! empty($_GET['redirect'])) {
     <details>
         <summary>Users list</summary>
         <ul>
-            <li><?php echo implode('</li><li>', $flarum->getUsersList('attributes.username')->all()); ?></li>
+            <li><?php echo implode('</li><li>', array_map('htmlspecialchars', $flarum->getUsersList('attributes.username')->all())); ?></li>
         </ul>
     </details>
 </div>

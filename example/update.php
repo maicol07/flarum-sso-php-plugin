@@ -80,7 +80,7 @@ if (Arr::exists($_POST, 'username')) {
                 Successfully updated! Click the button below to go to Flarum user!
                 <br>
                 <a class="button is-rounded mt-5"
-                   href="<?php echo $flarum->url.(isset($_POST['username']) ? "/u/{$_POST['username']}" : '') ?>"
+                   href="<?php echo htmlspecialchars($flarum->url.(isset($_POST['username']) ? '/u/'.rawurlencode($_POST['username']) : '')) ?>"
                    style="display: block; margin: 0 auto; width: max-content;">
                     Go to user in Flarum
                 </a>
@@ -91,9 +91,9 @@ if (Arr::exists($_POST, 'username')) {
                         if (isset($flarum_user) && $flarum_user->fetch()) {
                             $is_admin = $flarum_user->isAdmin ? 'Yes' : 'No';
                             echo "User ID: $flarum_user->id<br>Is user admin? <b>$is_admin</b><br>User attributes: <br>";
-                            var_export($flarum_user->getAttributes());
+                            echo htmlspecialchars(var_export($flarum_user->getAttributes(), true));
                             echo '<br>User relationships: <br>';
-                            var_export($flarum_user->getRelationships());
+                            echo htmlspecialchars(var_export($flarum_user->getRelationships(), true));
                         } else {
                             echo "Can't fetch user from Flarum!";
                         }
