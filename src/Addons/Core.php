@@ -11,13 +11,13 @@ use Maicol07\SSO\Flarum;
  */
 class Core
 {
-    /** @var array Actions list */
+    /** @var array<string, string|string[]> Actions list (hook name => method or methods) */
     protected $actions = [];
 
-    /** @var array Filters list */
+    /** @var array<string, string|string[]> Filters list (hook name => method or methods) */
     protected $filters = [];
 
-    /** @var array Required addons that needs to be loaded before this one */
+    /** @var class-string[] Required addons that needs to be loaded before this one */
     protected $required = [];
 
     public function __construct(protected Hooks $hooks, protected Flarum $flarum)

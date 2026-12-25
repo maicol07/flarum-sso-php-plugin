@@ -21,25 +21,22 @@ class Flarum
     use Addons;
     use Cookies;
 
-    /* @var Client Api client */
-    /**
-     * @var Client
-     */
+    /** @var Client Api client */
     public $api;
 
-    /* @var bool Should the login be remembered (this equals to 5 years remember from last usage)? If false, token will be remembered only for 1 hour */
+    /** @var bool Should the login be remembered (this equals to 5 years remember from last usage)? If false, token will be remembered only for 1 hour */
     private $remember;
 
-    /* @var string Random token to create passwords */
+    /** @var string Random token to create passwords */
     public $password_token;
 
-    /* @var string Main site or SSO system domain */
+    /** @var string Main site or SSO system domain */
     public $root_domain;
 
-    /* @var string Flarum URL */
+    /** @var string Flarum URL */
     public $url;
 
-    /** @var bool Verify SSL cert. More details on https://docs.guzzlephp.org/en/stable/request-options.html#verify */
+    /** @var bool|string Verify SSL cert. More details on https://docs.guzzlephp.org/en/stable/request-options.html#verify */
     public $verify;
 
     /** @var string */
@@ -55,13 +52,13 @@ class Flarum
      *     root_domain: string,
      *     api_key: string,
      *     password_token: string,
-     *     remember: bool,
-     *     verify_ssl: bool|string,
-     *     cookies_prefix: string
+     *     remember?: bool,
+     *     verify_ssl?: bool|string,
+     *     cookies_prefix?: string
      * } $config Options array. It accepts the following elements:
      *  - url: string - Flarum URL
      *  - root_domain: string - Main site or SSO system domain
-     *  - pai_key: string - Random key from the api_keys table of your Flarum forum
+     *  - api_key: string - Random key from the api_keys table of your Flarum forum
      *  - password_token: string - Random token to create passwords
      *  - remember: bool - Should the login be remembered (this equals to 5 years remember from last usage)? If false, token will be remembered only for 1 hour. Default: false
      *  - verify_ssl: bool|string - Verify SSL cert. More details on https://docs.guzzlephp.org/en/stable/request-options.html#verify. Default: true

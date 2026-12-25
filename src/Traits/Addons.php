@@ -6,11 +6,10 @@ use Hooks\Hooks;
 
 trait Addons
 {
-    /** @var Hooks|null */
-    private $hooks;
+    private Hooks $hooks;
 
     /** @var array List of loaded addons */
-    private $addons = [];
+    private array $addons = [];
 
     /**
      * Load an addon to the plugin
