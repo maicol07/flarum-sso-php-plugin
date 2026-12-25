@@ -40,9 +40,6 @@ trait Auth
                 // Backward compatibility (create password based on username)
                 $this->attributes->password = $this->createPassword();
                 $token = $this->getToken();
-                if (empty($token)) {
-                    return false;
-                }
             } catch (ClientException $e) {
                 // ...otherwise signup it
                 if (! $this->isNotFound($e)) {
@@ -54,6 +51,10 @@ trait Auth
                 }
 
                 $token = $this->getToken();
+            }
+
+            if (empty($token)) {
+                return false;
             }
         }
 

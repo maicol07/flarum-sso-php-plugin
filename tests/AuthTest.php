@@ -84,6 +84,14 @@ it('sets the groups of the users signed up during login', function (): void {
         ]]]);
 });
 
+it('fails the login when no token is returned after the signup', function (): void {
+    $flarum = flarum([new Response(404), new Response(401), new Response(404), userResponse(), new Response(401)]);
+    $user = $flarum->user('bob');
+    $user->attributes->password = 'pass';
+
+    expect($user->login())->toBeFalse()->and($_COOKIE)->toBe([]);
+});
+
 it('fails the login when the signup is rejected', function (): void {
     $flarum = flarum([new Response(404), new Response(401), new Response(404), new Response(422)]);
     $user = $flarum->user('bob');
