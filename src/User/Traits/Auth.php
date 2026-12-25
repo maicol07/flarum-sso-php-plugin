@@ -45,17 +45,16 @@ trait Auth
                 }
             } catch (ClientException $e) {
                 // ...otherwise signup it
-                if ($e->getCode() === 404 && $e->getResponse()->getReasonPhrase() === 'Not Found') {
-                    $signed_up = $this->signup();
-                    if (! $signed_up) {
-                        return false;
-                    }
-
-                    $this->flarum->action_hook('after_signup');
-                    $token = $this->getToken();
-                } else {
+                if (! $this->isNotFound($e)) {
                     throw $e;
                 }
+
+                if (! $this->signup()) {
+                    return false;
+                }
+
+                $this->flarum->action_hook('after_signup');
+                $token = $this->getToken();
             }
         }
 

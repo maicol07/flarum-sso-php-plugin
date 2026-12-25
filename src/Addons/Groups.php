@@ -20,47 +20,51 @@ class Groups extends Core
     public function setGroups(): void
     {
         $user = $this->flarum->user();
-        if ($user->id !== null && $user->id !== 0) {
-            $user_groups = $user->getDirtyRelationships()['groups'] ?? null;
-            if ($user_groups !== null) {
-                $groups = [];
-
-                /** Search flarum groups - @noinspection NullPointerExceptionInspection */
-                $flarum_groups = Arr::pluck(
-                    $this->flarum->api->groups()->request()->collect()->all(),
-                    'attributes.nameSingular',
-                    'id'
-                );
-
-                foreach ($user_groups as $user_group) {
-                    if (empty($user_group) || ! is_string($user_group)) {
-                        continue;
-                    }
-
-                    // Find ID of the group
-                    $id = array_key_first(Arr::where($flarum_groups, static fn ($name): bool => $name === $user_group));
-                    // If it doesn't exists, create it
-                    if (in_array($id, [0, '', null], true)) {
-                        $id = $this->createGroup($user_group);
-                    }
-
-                    $groups[] = [
-                        'type' => 'groups',
-                        'id' => $id,
-                    ];
-                }
-
-                $this->flarum->api->users($user->id)->patch([
-                    'relationships' => [
-                        'groups' => [
-                            'data' => $groups,
-                        ],
-                    ],
-                ])->request();
-
-                $user->relationships->clearDirty();
-            }
+        if ($user->id === null || $user->id === 0) {
+            return;
         }
+
+        $user_groups = $user->getDirtyRelationships()['groups'] ?? null;
+        if ($user_groups === null) {
+            return;
+        }
+
+        $groups = [];
+
+        /** Search flarum groups - @noinspection NullPointerExceptionInspection */
+        $flarum_groups = Arr::pluck(
+            $this->flarum->api->groups()->request()->collect()->all(),
+            'attributes.nameSingular',
+            'id'
+        );
+
+        foreach ($user_groups as $user_group) {
+            if (empty($user_group) || ! is_string($user_group)) {
+                continue;
+            }
+
+            // Find ID of the group
+            $id = array_key_first(Arr::where($flarum_groups, static fn ($name): bool => $name === $user_group));
+            // If it doesn't exists, create it
+            if (in_array($id, [0, '', null], true)) {
+                $id = $this->createGroup($user_group);
+            }
+
+            $groups[] = [
+                'type' => 'groups',
+                'id' => $id,
+            ];
+        }
+
+        $this->flarum->api->users($user->id)->patch([
+            'relationships' => [
+                'groups' => [
+                    'data' => $groups,
+                ],
+            ],
+        ])->request();
+
+        $user->relationships->clearDirty();
     }
 
     /**

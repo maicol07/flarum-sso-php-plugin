@@ -50,10 +50,8 @@ class User
      */
     public function update(): bool
     {
-        if ($this->id === null || $this->id === 0) {
-            if (! $this->fetch()) {
-                return false;
-            }
+        if (($this->id === null || $this->id === 0) && ! $this->fetch()) {
+            return false;
         }
 
         $this->flarum->action_hook('before_update');
@@ -90,11 +88,11 @@ class User
         try {
             $result = $this->flarum->api->users($this->id)->delete()->request();
         } catch (ClientException $e) {
-            if ($e->getCode() === 404 && $e->getResponse()->getReasonPhrase() === 'Not Found') {
-                $result = false;
-            } else {
+            if (! $this->isNotFound($e)) {
                 throw $e;
             }
+
+            $result = false;
         }
 
         $this->flarum->action_hook('after_delete');
@@ -117,7 +115,7 @@ class User
             $user = $this->flarum->api->users($this->attributes->username)->request();
             assert($user instanceof Item);
         } catch (ClientException $e) {
-            if ($e->getCode() === 404 && $e->getResponse()->getReasonPhrase() === 'Not Found') {
+            if ($this->isNotFound($e)) {
                 // User doesn't exists in Flarum
                 $this->id = null;
 
@@ -171,5 +169,10 @@ class User
     public function getDirtyRelationships(): array
     {
         return $this->relationships->dirtyToArray();
+    }
+
+    private function isNotFound(ClientException $e): bool
+    {
+        return $e->getCode() === 404 && $e->getResponse()->getReasonPhrase() === 'Not Found';
     }
 }
