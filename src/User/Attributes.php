@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Maicol07\SSO\User;
 
+use Maicol07\SSO\User\Traits\TracksChanges;
+
 /**
  * Class Attributes
  */
@@ -37,48 +39,5 @@ namespace Maicol07\SSO\User;
  */
 class Attributes
 {
-    private array $dirty = [];
-
-    private array $attrs = [];
-
-    public function __set(string $name, mixed $value): void
-    {
-        $this->dirty[$name] = $value;
-        $this->attrs[$name] = $value;
-    }
-
-    public function &__get(string $name): mixed
-    {
-        if (isset($this->dirty[$name])) {
-            return $this->dirty[$name];
-        }
-
-        if (isset($this->attrs[$name])) {
-            return $this->attrs[$name];
-        }
-
-        $null = null;
-
-        return $null;
-    }
-
-    public function __isset(string $name): bool
-    {
-        return isset($this->dirty[$name]) || isset($this->attrs[$name]);
-    }
-
-    public function toArray(): array
-    {
-        return $this->attrs;
-    }
-
-    public function dirtyToArray(): array
-    {
-        return $this->dirty;
-    }
-
-    public function clearDirty(): void
-    {
-        $this->dirty = [];
-    }
+    use TracksChanges;
 }

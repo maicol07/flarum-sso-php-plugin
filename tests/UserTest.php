@@ -37,8 +37,7 @@ it('tracks the dirty attributes and relationships', function (): void {
 
     expect($user->getDirtyAttributes())->toBe(['username' => null, 'email' => 'a@forum.test'])
         ->and($user->getDirtyRelationships())->toBe(['groups' => ['A', 'B']])
-        // The indirect modification reaches the dirty copy only
-        ->and($user->getRelationships())->toBe(['groups' => ['A']])
+        ->and($user->getRelationships())->toBe(['groups' => ['A', 'B']])
         ->and(isset($user->attributes->email, $user->relationships->groups))->toBeTrue()
         ->and(isset($user->attributes->bio))->toBeFalse()
         ->and($user->attributes->bio)->toBeNull();
@@ -46,6 +45,34 @@ it('tracks the dirty attributes and relationships', function (): void {
     $user->attributes->clearDirty();
     expect($user->getDirtyAttributes())->toBe([])
         ->and($user->attributes->email)->toBe('a@forum.test');
+});
+
+it('tracks the arrays changed in place', function (): void {
+    $user = flarum([userResponse()])->user('bob');
+    $user->relationships->groups[] = 'Premium';
+    expect($user->getDirtyRelationships())->toBe(['groups' => ['Admin', 'Premium']]);
+
+    $user->relationships->clearDirty();
+    expect($user->getDirtyRelationships())->toBe([])
+        ->and($user->getRelationships())->toBe(['groups' => ['Admin', 'Premium']]);
+
+    $user->relationships->groups[] = 'Novice';
+    expect($user->getDirtyRelationships())->toBe(['groups' => ['Admin', 'Premium', 'Novice']]);
+
+    $new = flarum()->user();
+    $new->relationships->groups[] = 'Premium';
+    expect($new->getDirtyRelationships())->toBe(['groups' => ['Premium']]);
+});
+
+it('does not add the attributes that are only read', function (): void {
+    $user = flarum([userResponse()])->user('bob');
+
+    expect($user->attributes->bio)->toBeNull()
+        ->and($user->getAttributes())->not->toHaveKey('bio')
+        ->and($user->getDirtyAttributes())->toBe([]);
+
+    $user->attributes->bio = null;
+    expect($user->getDirtyAttributes())->toBe(['bio' => null]);
 });
 
 it('updates only the dirty attributes', function (): void {
