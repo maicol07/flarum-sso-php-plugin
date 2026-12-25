@@ -26,8 +26,8 @@
     ],
     "require": {
         "php": ">=8.0",
-        "ext-json": "*",
         "delight-im/cookie": "^3",
+        "guzzlehttp/guzzle": "^7",
         "illuminate/support": ">=8",
         "maicol07/flarum-api-client": "^1",
         "mistic100/php-hooks": "^0"
@@ -41,10 +41,7 @@
     },
     "autoload": {
         "psr-4": {
-            "Maicol07\\SSO\\": "src/",
-            "Maicol07\\SSO\\User\\": "src/User/",
-            "Maicol07\\SSO\\Traits\\": "src/Traits/",
-            "Maicol07\\SSO\\Addons\\": "src/Addons/"
+            "Maicol07\\SSO\\": "src/"
         }
     },
     "config": {
