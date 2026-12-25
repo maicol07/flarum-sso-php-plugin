@@ -36,7 +36,8 @@
         "roave/security-advisories": "dev-latest",
         "vlucas/phpdotenv": "^5",
         "laravel/pint": "^1",
-        "rector/rector": "^2"
+        "rector/rector": "^2",
+        "pestphp/pest": "^5.5"
     },
     "autoload": {
         "psr-4": {
@@ -44,6 +45,11 @@
             "Maicol07\\SSO\\User\\": "src/User/",
             "Maicol07\\SSO\\Traits\\": "src/Traits/",
             "Maicol07\\SSO\\Addons\\": "src/Addons/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
         }
     }
 }
