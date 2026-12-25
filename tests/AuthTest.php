@@ -5,6 +5,7 @@ declare(strict_types=1);
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\ServerException;
 use GuzzleHttp\Psr7\Response;
+use Maicol07\SSO\Addons\Groups;
 
 it('logs in with the given password and sets the session cookie', function (): void {
     $flarum = flarum([userResponse(), json(['token' => 'T'])], $history);
@@ -63,9 +64,25 @@ it('signs up a missing user during login', function (): void {
         ->and(sent($history[3]))->toBe(['POST', '/api/users', ['data' => [
             'type' => 'users', 'attributes' => ['username' => 'bob', 'password' => 'pass'],
         ]]])
-        // Known bugs: after_signup is fired twice and the id of the new user is not stored
+        // Known bug: after_signup is fired twice
         ->and(array_column(RecorderAddon::$calls, 0))->toBe(['beforeLogin', 'afterSignup', 'afterSignup', 'afterLogin'])
-        ->and($user->id)->toBeNull();
+        ->and($user->id)->toBe(5);
+});
+
+it('sets the groups of the users signed up during login', function (): void {
+    $flarum = flarum([
+        new Response(404), new Response(401), new Response(404), userResponse(), json(['token' => 'T']),
+        json(['data' => [['type' => 'groups', 'id' => '4', 'attributes' => ['nameSingular' => 'Novice']]]]), userResponse(),
+    ], $history);
+    $flarum->loadAddon(Groups::class);
+    $user = $flarum->user('bob');
+    $user->attributes->password = 'pass';
+    $user->relationships->groups = ['Novice'];
+
+    expect($user->login())->toBeTrue()
+        ->and(sent($history[6]))->toBe(['PATCH', '/api/users/5', ['data' => [
+            'relationships' => ['groups' => ['data' => [['type' => 'groups', 'id' => 4]]]],
+        ]]]);
 });
 
 it('fails the login when the signup is rejected', function (): void {

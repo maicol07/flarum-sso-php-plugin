@@ -86,9 +86,10 @@ trait Auth
 
         try {
             $user = $this->flarum->api->users()->post($data)->request();
+            $this->id = $user->id ?? null;
             $this->flarum->action_hook('after_signup');
 
-            return isset($user->id);
+            return $this->id !== null;
         } catch (ClientException $e) {
             if ($e->getResponse()->getReasonPhrase() === 'Unprocessable Entity') {
                 return false;
