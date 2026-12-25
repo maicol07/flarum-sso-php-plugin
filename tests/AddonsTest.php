@@ -15,27 +15,39 @@ it('passes the action arguments as a single array', function (): void {
         ->and(RecorderAddon::$calls)->toBe([['record', [[1, 2]]]]);
 });
 
-it('unloads and configures the first addon, whatever the requested one', function (): void {
-    // Known bug: the class name is searched among the instances, so it is never found
+it('unloads and configures the requested addon', function (): void {
     $flarum = flarum();
-    $flarum->loadAddon(RecorderAddon::class);
     $flarum->loadAddon(EmptyAddon::class);
+    $flarum->loadAddon(RecorderAddon::class);
 
     $addons = (new ReflectionProperty($flarum, 'addons'))->getValue($flarum);
-    expect($flarum->setAddonProperties(EmptyAddon::class, ['option' => 1]))->toBe($flarum)
-        ->and($addons[0]->option)->toBe(1)
-        ->and($addons[1]->option)->toBeNull()
+    expect($flarum->setAddonProperties(RecorderAddon::class, ['option' => 1]))->toBe($flarum)
+        ->and($addons[0]->option)->toBeNull()
+        ->and($addons[1]->option)->toBe(1)
         ->and($flarum->unloadAddon(EmptyAddon::class))->toBe($flarum)
-        ->and($flarum->action_hook('custom'))->toBe(-1);
+        ->and($flarum->isAddonLoaded(EmptyAddon::class))->toBeFalse()
+        ->and($flarum->action_hook('custom'))->toBeNull()
+        ->and($flarum->unloadAddon(RecorderAddon::class)->action_hook('custom'))->toBe(-1);
 });
 
-it('never finds the required addons', function (): void {
-    // Known bug: see above
+it('rejects the addons that are not loaded', function (string $method, array $arguments): void {
     $flarum = flarum();
     $flarum->loadAddon(RecorderAddon::class);
+    $flarum->$method(EmptyAddon::class, ...$arguments);
+})->with([['unloadAddon', []], ['setAddonProperties', [['option' => 1]]]])
+    ->throws(InvalidArgumentException::class, 'EmptyAddon');
 
-    expect($flarum->isAddonLoaded(RecorderAddon::class))->toBeFalse();
+it('loads an addon after the ones it requires', function (): void {
+    $flarum = flarum();
+    $flarum->loadAddon(RecorderAddon::class);
     $flarum->loadAddon(DependentAddon::class);
+
+    expect($flarum->isAddonLoaded(RecorderAddon::class))->toBeTrue()
+        ->and($flarum->isAddonLoaded(DependentAddon::class))->toBeTrue();
+});
+
+it('does not load an addon without the ones it requires', function (): void {
+    flarum()->loadAddon(DependentAddon::class);
 })->throws(MissingRequiredAddonException::class, 'RecorderAddon');
 
 it('sets the groups, creating the missing ones', function (): void {

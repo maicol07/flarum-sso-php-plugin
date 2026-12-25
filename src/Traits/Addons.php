@@ -3,6 +3,7 @@
 namespace Maicol07\SSO\Traits;
 
 use Hooks\Hooks;
+use InvalidArgumentException;
 
 trait Addons
 {
@@ -27,23 +28,26 @@ trait Addons
      * Unloads an addon from the plugin
      *
      * @param  string  $addon  Addon class name to remove
+     *
+     * @throws InvalidArgumentException If the addon is not loaded
      */
     public function unloadAddon(string $addon): self
     {
-        $key = array_search($addon, $this->addons, true);
-        $hook = $this->addons[$key];
-        $hook->unload();
-        unset($hook);
+        $key = $this->getAddonKey($addon);
+        $this->addons[$key]->unload();
+        unset($this->addons[$key]);
 
         return $this;
     }
 
     /**
      * Set addon properties
+     *
+     * @throws InvalidArgumentException If the addon is not loaded
      */
     public function setAddonProperties(string $addon, array $attributes): self
     {
-        $hook = $this->addons[array_search($addon, $this->addons, true)];
+        $hook = $this->addons[$this->getAddonKey($addon)];
         foreach ($attributes as $key => $value) {
             $hook->$key = $value;
         }
@@ -56,7 +60,7 @@ trait Addons
      */
     public function isAddonLoaded(string $addon): bool
     {
-        return in_array($addon, $this->addons, true);
+        return in_array($addon, array_map('get_class', $this->addons), true);
     }
 
     /**
@@ -92,6 +96,16 @@ trait Addons
         }
 
         return $this->hooks->apply_filters($tag, $value);
+    }
+
+    private function getAddonKey(string $addon): int
+    {
+        $key = array_search($addon, array_map('get_class', $this->addons), true);
+        if ($key === false) {
+            throw new InvalidArgumentException("Addon not loaded: $addon");
+        }
+
+        return $key;
     }
 
     /**
