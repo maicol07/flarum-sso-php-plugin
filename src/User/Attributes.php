@@ -57,10 +57,6 @@ class Attributes
             return $this->attrs[$name];
         }
 
-        if (isset($this->relationships[$name])) {
-            return $this->relationships[$name];
-        }
-
         $null = null;
 
         return $null;

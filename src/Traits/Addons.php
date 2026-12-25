@@ -96,14 +96,10 @@ trait Addons
     }
 
     /**
-     * Inits addons
+     * Inits the addons hooks
      */
     private function initAddons(): void
     {
         $this->hooks = new Hooks;
-        foreach ($this->addons as $key => $addon) {
-            unset($this->addons[$key]);
-            $this->addons[$key] = new $addon($this->hooks, $this);
-        }
     }
 }

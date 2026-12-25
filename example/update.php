@@ -37,8 +37,6 @@ if (Arr::exists($_POST, 'username')) {
     } else {
         $success = false;
     }
-} elseif (! empty($username) || ! empty($password)) {
-    $success = false;
 }
 ?>
 <!DOCTYPE html>
