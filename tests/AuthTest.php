@@ -64,8 +64,7 @@ it('signs up a missing user during login', function (): void {
         ->and(sent($history[3]))->toBe(['POST', '/api/users', ['data' => [
             'type' => 'users', 'attributes' => ['username' => 'bob', 'password' => 'pass'],
         ]]])
-        // Known bug: after_signup is fired twice
-        ->and(array_column(RecorderAddon::$calls, 0))->toBe(['beforeLogin', 'afterSignup', 'afterSignup', 'afterLogin'])
+        ->and(array_column(RecorderAddon::$calls, 0))->toBe(['beforeLogin', 'afterSignup', 'afterLogin'])
         ->and($user->id)->toBe(5);
 });
 

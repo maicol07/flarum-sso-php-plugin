@@ -53,7 +53,6 @@ trait Auth
                     return false;
                 }
 
-                $this->flarum->action_hook('after_signup');
                 $token = $this->getToken();
             }
         }
