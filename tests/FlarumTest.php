@@ -26,9 +26,12 @@ it('generates the cookies', function (): void {
         ->and($cookie->getValue())->toBe('T')
         ->and($cookie->getExpiryTime())->toBe(2_000_000_000)
         ->and($cookie->getDomain())->toBe('.forum.test')
-        ->and($cookie->isSecureOnly())->toBeFalse()
         ->and($cookie->isHttpOnly())->toBeTrue();
 });
+
+it('restricts the cookies to HTTPS when the forum uses it', function (string $url, bool $secure): void {
+    expect(flarum(config: ['url' => $url, 'verify_ssl' => false])->generateCookie('token')->isSecureOnly())->toBe($secure);
+})->with([['https://forum.test', true], ['forum.test', true], ['http://forum.test', false]]);
 
 it('logs out replacing the token cookies with the logout one', function (): void {
     $flarum = flarum();

@@ -27,7 +27,7 @@ trait Cookies
 
         return (new Cookie("{$this->cookies_prefix}_$name"))
             ->setDomain($this->root_domain)
-            ->setSecureOnly($this->verify)
+            ->setSecureOnly(str_starts_with(strtolower($this->url), 'https://'))
             ->setValue($value)
             ->setExpiryTime($expiry->getTimestamp());
     }
