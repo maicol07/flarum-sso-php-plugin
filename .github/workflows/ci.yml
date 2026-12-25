@@ -37,7 +37,6 @@ jobs:
       php_version: '8.5'
       run: vendor/bin/pest
 
-  # Quality: failing on the current code, so not in release.needs until fixed (17 files to format)
   pint:
     uses: maicol07/actions/.github/workflows/php.yml@v1
     with:
@@ -45,7 +44,7 @@ jobs:
       run: vendor/bin/pint --test
 
   release:
-    needs: [security, rector, pest]
+    needs: [security, rector, pest, pint]
     if: github.event_name == 'push'
     uses: maicol07/actions/.github/workflows/release.yml@v1
     permissions:

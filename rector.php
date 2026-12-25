@@ -1,4 +1,6 @@
-<?php /** @noinspection DevelopmentDependenciesUsageInspection */
+<?php
+
+/** @noinspection DevelopmentDependenciesUsageInspection */
 
 declare(strict_types=1);
 
@@ -8,9 +10,9 @@ use Rector\Naming\Rector\ClassMethod\RenameParamToMatchTypeRector;
 
 return RectorConfig::configure()
     ->withPaths([
-        __DIR__ . '/documentation/doctum.config.php',
-        __DIR__ . '/example',
-        __DIR__ . '/src',
+        __DIR__.'/documentation/doctum.config.php',
+        __DIR__.'/example',
+        __DIR__.'/src',
     ])
     ->withPhpSets(php83: true)
     ->withPreparedSets(

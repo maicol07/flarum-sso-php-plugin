@@ -6,18 +6,16 @@ use Illuminate\Support\Arr;
 
 /**
  * Class Groups
- * @package Maicol07\SSO\Addons
  */
 class Groups extends Core
 {
     protected $actions = [
         'after_login' => 'setGroups',
-        'after_update' => 'setGroups'
+        'after_update' => 'setGroups',
     ];
 
     /**
      * Sets groups to a user
-     *
      */
     public function setGroups(): void
     {
@@ -35,12 +33,12 @@ class Groups extends Core
                 );
 
                 foreach ($user_groups as $user_group) {
-                    if (empty($user_group) || !is_string($user_group)) {
+                    if (empty($user_group) || ! is_string($user_group)) {
                         continue;
                     }
 
                     // Find ID of the group
-                    $id = array_key_first(Arr::where($flarum_groups, static fn($name): bool => $name === $user_group));
+                    $id = array_key_first(Arr::where($flarum_groups, static fn ($name): bool => $name === $user_group));
                     // If it doesn't exists, create it
                     if (in_array($id, [0, '', null], true)) {
                         $id = $this->createGroup($user_group);
@@ -48,14 +46,14 @@ class Groups extends Core
 
                     $groups[] = [
                         'type' => 'groups',
-                        'id' => $id
+                        'id' => $id,
                     ];
                 }
 
                 $this->flarum->api->users($user->id)->patch([
                     'relationships' => [
                         'groups' => [
-                            'data' => $groups
+                            'data' => $groups,
                         ],
                     ],
                 ])->request();
@@ -70,6 +68,7 @@ class Groups extends Core
      *
      *
      * @return mixed
+     *
      * @noinspection MissingReturnTypeInspection
      */
     public function createGroup(string $group)
@@ -78,9 +77,10 @@ class Groups extends Core
             'type' => 'groups',
             'attributes' => [
                 'namePlural' => $group,
-                'nameSingular' => $group
-            ]
+                'nameSingular' => $group,
+            ],
         ])->request();
+
         return $response->id;
     }
 }

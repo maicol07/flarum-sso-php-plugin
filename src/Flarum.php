@@ -1,4 +1,6 @@
-<?php /** @noinspection PhpPrivateFieldCanBeLocalVariableInspection @noinspection PhpUndefinedMethodInspection */
+<?php
+
+/** @noinspection PhpPrivateFieldCanBeLocalVariableInspection @noinspection PhpUndefinedMethodInspection */
 
 namespace Maicol07\SSO;
 
@@ -13,16 +15,15 @@ use Maicol07\SSO\Traits\Cookies;
  * Flarum SSO
  *
  * @author maicol07
- * @package Maicol07\SSO
  */
 class Flarum
 {
-    use Cookies;
     use Addons;
-    
+    use Cookies;
+
     /* @var Client Api client */
     /**
-     * @var \Maicol07\Flarum\Api\Client
+     * @var Client
      */
     public $api;
 
@@ -44,7 +45,7 @@ class Flarum
     /** @var string */
     public $cookies_prefix;
 
-    private ?\Maicol07\SSO\User $user = null;
+    private ?User $user = null;
 
     /**
      * Flarum constructor
@@ -73,12 +74,12 @@ class Flarum
 
         // Fix URL scheme
         if (empty(Arr::get(parse_url($this->url), 'scheme'))) {
-            $this->url = 'https://' . $this->url;
+            $this->url = 'https://'.$this->url;
         }
 
         $this->root_domain = Arr::get($config, 'root_domain');
         $url = parse_url($this->root_domain);
-        if (!empty(Arr::get($url, 'host'))) {
+        if (! empty(Arr::get($url, 'host'))) {
             $this->root_domain = Arr::get($url, 'host');
         }
 
@@ -86,7 +87,7 @@ class Flarum
 
         $this->verify = Arr::get($config, 'verify_ssl', true);
         $this->api = new Client($this->url, ['token' => Arr::get($config, 'api_key')], [
-            'verify' => $this->verify
+            'verify' => $this->verify,
         ]);
 
         $this->remember = Arr::get($config, 'remember', false);
@@ -112,34 +113,32 @@ class Flarum
 
         $this->hooks->do_action('after_logout', $deleted, $created);
 
-        return ($deleted && $created);
+        return $deleted && $created;
     }
 
     public function user(?string $username = null): User
     {
-        if (!$this->user instanceof \Maicol07\SSO\User) {
+        if (! $this->user instanceof User) {
             $this->user = new User($username, $this);
         }
 
         return $this->user;
     }
 
-
     /**
      * Gets a collection of the users actually signed up on Flarum, with all the properties
      *
-     * @param null|string|array $filters Include in the returned collection only the values from filter(s)
-     * Can be one or more of the following: type, id, attributes, attributes.username, attributes.displayName,
-     * attributes.avatarUrl, attributes.joinTime, attributes.discussionCount, attributes.commentCount,
-     * attributes.canEdit, attributes.canDelete, attributes.lastSeenAt, attributes.isEmailConfirmed, attributes.email,
-     * attributes.markedAllAsReadAt, attributes.unreadNotificationCount, attributes.newNotificationCount,
-     * attributes.preferences, attributes.canSuspend, attributes.bio, attributes.newFlagCount,
-     * attributes.canViewRankingPage, attributes.Points, attributes.canPermanentNicknameChange, attributes.canEditPolls,
-     * attributes.canStartPolls, attributes.canSelfEditPolls, attributes.canVotePolls, attributes.cover,
-     * attributes.cover_thumbnail, relationships, relationships.groups
+     * @param  null|string|array  $filters  Include in the returned collection only the values from filter(s)
+     *                                      Can be one or more of the following: type, id, attributes, attributes.username, attributes.displayName,
+     *                                      attributes.avatarUrl, attributes.joinTime, attributes.discussionCount, attributes.commentCount,
+     *                                      attributes.canEdit, attributes.canDelete, attributes.lastSeenAt, attributes.isEmailConfirmed, attributes.email,
+     *                                      attributes.markedAllAsReadAt, attributes.unreadNotificationCount, attributes.newNotificationCount,
+     *                                      attributes.preferences, attributes.canSuspend, attributes.bio, attributes.newFlagCount,
+     *                                      attributes.canViewRankingPage, attributes.Points, attributes.canPermanentNicknameChange, attributes.canEditPolls,
+     *                                      attributes.canStartPolls, attributes.canSelfEditPolls, attributes.canVotePolls, attributes.cover,
+     *                                      attributes.cover_thumbnail, relationships, relationships.groups
      *
      * There could be more if you have other extensions that adds them to Flarum API
-     *
      *
      * @noinspection MissingParameterTypeDeclarationInspection
      */
@@ -152,6 +151,7 @@ class Flarum
             $response = $this->api->users()->offset($offset)->request();
             if ($response instanceof Item && $response->type === '') {
                 $offset = null;
+
                 continue;
             }
 
@@ -196,6 +196,7 @@ class Flarum
     {
         if ($remember !== null) {
             $this->remember = $remember;
+
             return;
         }
 
@@ -207,7 +208,7 @@ class Flarum
      */
     public function redirect(): void
     {
-        header('Location: ' . $this->url);
-        die();
+        header('Location: '.$this->url);
+        exit();
     }
 }

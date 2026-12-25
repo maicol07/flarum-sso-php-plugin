@@ -6,7 +6,6 @@ namespace Maicol07\SSO\User;
 
 /**
  * Class Relationships
- * @package Maicol07\SSO\User
  *
  * @property string[] $groups
  */
@@ -15,7 +14,6 @@ class Relationships
     private array $relationships = [];
 
     private array $dirty = [];
-
 
     public function __set(string $name, mixed $value): void
     {
@@ -34,6 +32,7 @@ class Relationships
         }
 
         $null = null;
+
         return $null;
     }
 

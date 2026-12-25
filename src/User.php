@@ -1,8 +1,8 @@
 <?php
+
 namespace Maicol07\SSO;
 
 use GuzzleHttp\Exception\ClientException;
-use Maicol07\Flarum\Api\Resource\Collection;
 use Maicol07\Flarum\Api\Resource\Item;
 use Maicol07\SSO\User\Attributes;
 use Maicol07\SSO\User\Relationships;
@@ -10,8 +10,6 @@ use Maicol07\SSO\User\Traits\Auth;
 
 /**
  * Class User
- *
- * @package Maicol07\SSO
  */
 class User
 {
@@ -34,8 +32,8 @@ class User
 
     public function __construct(?string $username, private Flarum $flarum)
     {
-        $this->attributes = new Attributes();
-        $this->relationships = new Relationships();
+        $this->attributes = new Attributes;
+        $this->relationships = new Relationships;
         $this->attributes->username = $username;
 
         $this->flarum->filter_hook('before_user_init', $this);
@@ -53,7 +51,7 @@ class User
     public function update(): bool
     {
         if ($this->id === null || $this->id === 0) {
-            if (!$this->fetch()) {
+            if (! $this->fetch()) {
                 return false;
             }
         }
@@ -61,7 +59,7 @@ class User
         $this->flarum->action_hook('before_update');
 
         $response = $this->flarum->api->users($this->id)->patch([
-            'attributes' => $this->getDirtyAttributes()
+            'attributes' => $this->getDirtyAttributes(),
         ])->request();
 
         $this->flarum->action_hook('after_update', $response);
@@ -92,7 +90,7 @@ class User
         try {
             $result = $this->flarum->api->users($this->id)->delete()->request();
         } catch (ClientException $e) {
-            if ($e->getCode() === 404 && $e->getResponse()->getReasonPhrase() === "Not Found") {
+            if ($e->getCode() === 404 && $e->getResponse()->getReasonPhrase() === 'Not Found') {
                 $result = false;
             } else {
                 throw $e;
@@ -104,6 +102,7 @@ class User
         $this->flarum->deleteRememberTokenCookie();
         $this->flarum->deleteLogoutCookie();
         $this->flarum->action_hook('after_delete_cookies');
+
         return $result;
     }
 
@@ -118,9 +117,10 @@ class User
             $user = $this->flarum->api->users($this->attributes->username)->request();
             assert($user instanceof Item);
         } catch (ClientException $e) {
-            if ($e->getCode() === 404 && $e->getResponse()->getReasonPhrase() === "Not Found") {
+            if ($e->getCode() === 404 && $e->getResponse()->getReasonPhrase() === 'Not Found') {
                 // User doesn't exists in Flarum
                 $this->id = null;
+
                 return false;
             }
 
@@ -133,7 +133,7 @@ class User
         foreach ($user->attributes ?? [] as $attribute => $value) {
             $this->attributes->$attribute = $value;
         }
-        
+
         $this->attributes->clearDirty();
 
         $groups = $user->relationships['groups'] ?? [];
@@ -147,7 +147,7 @@ class User
         foreach ($groups as $group) {
             $this->relationships->groups[] = $group->attributes['nameSingular'];
         }
-        
+
         $this->relationships->clearDirty();
 
         return true;

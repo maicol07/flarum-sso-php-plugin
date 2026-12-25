@@ -1,6 +1,5 @@
 <?php
 
-
 namespace Maicol07\SSO\User\Traits;
 
 use GuzzleHttp\Exception\ClientException;
@@ -8,7 +7,6 @@ use RuntimeException;
 
 /**
  * Trait Auth
- * @package Maicol07\SSO\Traits
  */
 trait Auth
 {
@@ -47,9 +45,9 @@ trait Auth
                 }
             } catch (ClientException $e) {
                 // ...otherwise signup it
-                if ($e->getCode() === 404 && $e->getResponse()->getReasonPhrase() === "Not Found") {
+                if ($e->getCode() === 404 && $e->getResponse()->getReasonPhrase() === 'Not Found') {
                     $signed_up = $this->signup();
-                    if (!$signed_up) {
+                    if (! $signed_up) {
                         return false;
                     }
 
@@ -66,7 +64,7 @@ trait Auth
         $deleted = $this->flarum->deleteLogoutCookie();
         $created = $this->flarum->isSessionRemembered() ? $this->flarum->setRememberTokenCookie($token) : $this->flarum->setSessionTokenCookie($token);
 
-        return ($deleted && $created);
+        return $deleted && $created;
     }
 
     /**
@@ -83,16 +81,17 @@ trait Auth
         $this->flarum->action_hook('before_signup');
 
         $data = [
-            "type" => "users",
-            "attributes" => $this->getAttributes()
+            'type' => 'users',
+            'attributes' => $this->getAttributes(),
         ];
 
         try {
             $user = $this->flarum->api->users()->post($data)->request();
             $this->flarum->action_hook('after_signup');
+
             return isset($user->id);
         } catch (ClientException $e) {
-            if ($e->getResponse()->getReasonPhrase() === "Unprocessable Entity") {
+            if ($e->getResponse()->getReasonPhrase() === 'Unprocessable Entity') {
                 return false;
             }
 
@@ -105,7 +104,7 @@ trait Auth
      */
     private function createPassword(): string
     {
-        return hash('sha256', $this->attributes->username . $this->flarum->password_token);
+        return hash('sha256', $this->attributes->username.$this->flarum->password_token);
     }
 
     /**
@@ -121,9 +120,10 @@ trait Auth
 
         try {
             $response = $this->flarum->api->token()->post($data)->request();
+
             return $response->token ?? '';
         } catch (ClientException $e) {
-            if ($e->getResponse()->getReasonPhrase() === "Unauthorized") {
+            if ($e->getResponse()->getReasonPhrase() === 'Unauthorized') {
                 return null;
             }
 

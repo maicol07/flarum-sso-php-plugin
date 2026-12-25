@@ -4,17 +4,17 @@ use Illuminate\Support\Arr;
 use Maicol07\SSO\Addons\Groups;
 
 // Note: Since this is called from the example folder, the vendor folder is located in the previous tree level
-require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__.'/../vendor/autoload.php';
 
 if (Arr::exists($_POST, 'username')) {
-    require_once __DIR__ . '/flarum.php';
+    require_once __DIR__.'/flarum.php';
     /** @var $flarum <-- Fix PHPStorm hints */
 
     // Create the user to work with
     $flarum_user = $flarum->user(Arr::get($_POST, 'username'));
 
     // Check if user exists in flarum
-    if (!empty($flarum_user->id)) {
+    if (! empty($flarum_user->id)) {
         // Set his attributes (from form)
         $flarum_user->attributes->nickname = Arr::get($_POST, 'nickname');
         $flarum_user->attributes->avatarUrl = Arr::get($_POST, 'avatar');
@@ -31,13 +31,13 @@ if (Arr::exists($_POST, 'username')) {
         $success = $flarum_user->update();
 
         // Redirect to Flarum
-        if (!empty($_GET['redirect'])) {
+        if (! empty($_GET['redirect'])) {
             $flarum->redirect();
         }
     } else {
         $success = false;
     }
-} elseif (!empty($username) || !empty($password)) {
+} elseif (! empty($username) || ! empty($password)) {
     $success = false;
 }
 ?>
@@ -77,13 +77,13 @@ if (Arr::exists($_POST, 'username')) {
             </button>
         </form>
 
-        <?php if (isset($flarum) && !empty($success)) { ?>
+        <?php if (isset($flarum) && ! empty($success)) { ?>
             <div class="notification is-success">
                 <button class="delete"></button>
                 Successfully updated! Click the button below to go to Flarum user!
                 <br>
                 <a class="button is-rounded mt-5"
-                   href="<?php echo $flarum->url . (isset($_POST['username']) ? "/u/{$_POST['username']}" : '') ?>"
+                   href="<?php echo $flarum->url.(isset($_POST['username']) ? "/u/{$_POST['username']}" : '') ?>"
                    style="display: block; margin: 0 auto; width: max-content;">
                     Go to user in Flarum
                 </a>
@@ -95,12 +95,12 @@ if (Arr::exists($_POST, 'username')) {
                             $is_admin = $flarum_user->isAdmin ? 'Yes' : 'No';
                             echo "User ID: $flarum_user->id<br>Is user admin? <b>$is_admin</b><br>User attributes: <br>";
                             var_export($flarum_user->getAttributes());
-                            echo "<br>User relationships: <br>";
+                            echo '<br>User relationships: <br>';
                             var_export($flarum_user->getRelationships());
                         } else {
                             echo "Can't fetch user from Flarum!";
                         }
-                        ?>
+            ?>
                     </pre>
                 </details>
             </div>
@@ -113,6 +113,6 @@ if (Arr::exists($_POST, 'username')) {
     </div>
 </div>
 
-<?php require_once __DIR__ . '/footer.php' ?>
+<?php require_once __DIR__.'/footer.php' ?>
 </body>
 </html>

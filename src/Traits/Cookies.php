@@ -1,6 +1,5 @@
 <?php
 
-
 namespace Maicol07\SSO\Traits;
 
 use Delight\Cookie\Cookie;
@@ -22,7 +21,7 @@ trait Cookies
      */
     public function generateCookie(string $name, ?string $value = null, ?Carbon $expiry = null): Cookie
     {
-        if (!$expiry instanceof \Illuminate\Support\Carbon) {
+        if (! $expiry instanceof Carbon) {
             $expiry = Carbon::now();
         }
 

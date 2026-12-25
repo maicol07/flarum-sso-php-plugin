@@ -1,4 +1,5 @@
 <?php
+
 namespace Maicol07\SSO\Addons;
 
 use Hooks\Hooks;
@@ -7,7 +8,6 @@ use Maicol07\SSO\Flarum;
 
 /**
  * Class Core
- * @package Maicol07\SSO\Addons
  */
 class Core
 {
@@ -20,7 +20,7 @@ class Core
     /** @var array Required addons that needs to be loaded before this one */
     protected $required = [];
 
-    public function __construct(protected \Hooks\Hooks $hooks, protected \Maicol07\SSO\Flarum $flarum)
+    public function __construct(protected Hooks $hooks, protected Flarum $flarum)
     {
         $this->load();
     }
@@ -33,23 +33,24 @@ class Core
         // Check required addons
         $required = [];
         foreach ($this->required as $addon) {
-            if (!$this->flarum->isAddonLoaded($addon)) {
+            if (! $this->flarum->isAddonLoaded($addon)) {
                 $required[] = $addon;
             }
         }
-        
+
         if ($required !== []) {
-            throw new MissingRequiredAddonException('Following required addons not loaded: ' . implode(', ', $required) . '. You need to load it/them to use this addon');
+            throw new MissingRequiredAddonException('Following required addons not loaded: '.implode(', ', $required).'. You need to load it/them to use this addon');
         }
 
         $this->manageHooks('add');
+
         return $this;
     }
 
     /**
      * Manages hooks addition/removal
      *
-     * @param string $op Must be 'add' or 'remove'
+     * @param  string  $op  Must be 'add' or 'remove'
      */
     private function manageHooks(string $op): void
     {
@@ -69,6 +70,7 @@ class Core
     public function unload(): Core
     {
         $this->manageHooks('remove');
+
         return $this;
     }
 }

@@ -4,7 +4,7 @@ use Illuminate\Support\Arr;
 use Maicol07\SSO\Addons\Groups;
 
 // Note: Since this is called from the example folder, the vendor folder is located in the previous tree level
-require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__.'/../vendor/autoload.php';
 
 // Dummy users
 $users = [
@@ -22,8 +22,8 @@ $users = [
 $username = $_POST['username'] ?? '';
 $password = $_POST['password'] ?? '';
 
-if (!empty(Arr::get($users, $username)) && Arr::get($users, "$username.password") === $password) {
-    require_once __DIR__ . '/flarum.php';
+if (! empty(Arr::get($users, $username)) && Arr::get($users, "$username.password") === $password) {
+    require_once __DIR__.'/flarum.php';
     /** @var $flarum <-- Fix PHPStorm hints */
 
     // Create the user to work with
@@ -51,10 +51,10 @@ if (!empty(Arr::get($users, $username)) && Arr::get($users, "$username.password"
     $success = $flarum_user->login();
 
     // Redirect to Flarum
-    if (!empty($_GET['redirect'])) {
+    if (! empty($_GET['redirect'])) {
         $flarum->redirect();
     }
-} elseif (!empty($username) || !empty($password)) {
+} elseif (! empty($username) || ! empty($password)) {
     $success = false;
 }
 ?>
@@ -85,10 +85,10 @@ if (!empty(Arr::get($users, $username)) && Arr::get($users, "$username.password"
                 foreach ($users as $username => $details) {
                     echo "<tr>
                                 <td>$username</td>
-                                <td>" . Arr::get($details, 'password') . "</td>
-                            </tr>";
+                                <td>".Arr::get($details, 'password').'</td>
+                            </tr>';
                 }
-                ?>
+?>
                 </tbody>
             </table>
         </div>
@@ -110,7 +110,7 @@ if (!empty(Arr::get($users, $username)) && Arr::get($users, "$username.password"
         </div>
     </div>
 
-    <?php if (isset($flarum) && !empty($success)) { ?>
+    <?php if (isset($flarum) && ! empty($success)) { ?>
         <div class="notification is-success">
             <button class="delete"></button>
             Successfully logged in! Click the button below to go to Flarum!
@@ -123,16 +123,16 @@ if (!empty(Arr::get($users, $username)) && Arr::get($users, "$username.password"
                 <summary>User details</summary>
                 <pre style="margin: 16px 0;">
                     <?php
-                    if (isset($flarum_user) && $flarum_user->fetch()) {
-                        $is_admin = $flarum_user->isAdmin ? 'Yes' : 'No';
-                        echo "User ID: $flarum_user->id<br>Is user admin? <b>$is_admin</b><br>User attributes: <br>";
-                        var_export($flarum_user->getAttributes());
-                        echo "<br>User relationships: <br>";
-                        var_export($flarum_user->getRelationships());
-                    } else {
-                        echo "Can't fetch user from Flarum!";
-                    }
-                    ?>
+    if (isset($flarum_user) && $flarum_user->fetch()) {
+        $is_admin = $flarum_user->isAdmin ? 'Yes' : 'No';
+        echo "User ID: $flarum_user->id<br>Is user admin? <b>$is_admin</b><br>User attributes: <br>";
+        var_export($flarum_user->getAttributes());
+        echo '<br>User relationships: <br>';
+        var_export($flarum_user->getRelationships());
+    } else {
+        echo "Can't fetch user from Flarum!";
+    }
+        ?>
                 </pre>
             </details>
         </div>
@@ -144,6 +144,6 @@ if (!empty(Arr::get($users, $username)) && Arr::get($users, "$username.password"
     <?php } ?>
 </div>
 
-<?php require_once __DIR__ . '/footer.php' ?>
+<?php require_once __DIR__.'/footer.php' ?>
 </body>
 </html>
