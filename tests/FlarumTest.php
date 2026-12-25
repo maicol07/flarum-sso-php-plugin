@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Support\Carbon;
 
 it('normalizes the urls and applies the defaults', function (): void {
@@ -45,7 +46,28 @@ it('keeps the first user it was asked for', function (): void {
     expect($flarum->user('bob'))->toBe($flarum->user('alice'));
 });
 
-it('crashes on the empty page that ends the users list', function (): void {
-    // Known bug: the end of the list is never recognized
-    flarum([json(['data' => [['type' => 'users', 'id' => '1']]]), json(['data' => []])])->getUsersList('id');
-})->throws(Error::class, 'undefined method');
+it('lists the users of all the pages', function (mixed $filters, array $expected): void {
+    $page = static fn (int ...$ids): Response => json(['data' => array_map(
+        static fn (int $id): array => ['type' => 'users', 'id' => (string) $id, 'attributes' => ['username' => "user$id"]],
+        $ids
+    )]);
+    $users = flarum([$page(1, 2), $page(7), $page()], $history)->getUsersList($filters);
+
+    expect(json_decode($users->toJson(), true))->toBe($expected)
+        ->and(array_map(static function (array $transaction): string {
+            parse_str($transaction['request']->getUri()->getQuery(), $query);
+
+            return $query['page']['offset'];
+        }, $history))->toBe(['0', '2', '3']);
+})->with([
+    'one filter' => ['attributes.username', ['user1', 'user2', 'user7']],
+    'more filters' => [['id', 'attributes.username'], [
+        'id' => [1, 2, 7], 'attributes.username' => ['user1', 'user2', 'user7'],
+    ]],
+]);
+
+it('lists the whole users without filters', function (): void {
+    $users = flarum([json(['data' => [['type' => 'users', 'id' => '1']]]), json(['data' => []])])->getUsersList();
+
+    expect($users->pluck('id')->all())->toBe([1]);
+});

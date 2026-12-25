@@ -7,7 +7,7 @@ namespace Maicol07\SSO;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Maicol07\Flarum\Api\Client;
-use Maicol07\Flarum\Api\Resource\Item;
+use Maicol07\Flarum\Api\Resource\Collection as ApiCollection;
 use Maicol07\SSO\Traits\Addons;
 use Maicol07\SSO\Traits\Cookies;
 
@@ -141,24 +141,18 @@ class Flarum
      */
     public function getUsersList($filters = null): Collection
     {
-        $offset = 0;
         $collection = collect();
 
-        while ($offset !== null) {
-            $response = $this->api->users()->offset($offset)->request();
-            if ($response instanceof Item && $response->type === '') {
-                $offset = null;
-
-                continue;
-            }
-
-            $collection = $collection->merge($response->collect()->all());
-            $offset = array_key_last($collection->all()) + 1;
-        }
+        do {
+            $response = $this->api->users()->offset($collection->count())->request();
+            // Depending on the client version, the empty page after the last one may not be a collection
+            $users = $response instanceof ApiCollection ? $response->collect()->all() : [];
+            $collection = $collection->merge($users);
+        } while ($users !== []);
 
         // Filters
         $filtered = collect();
-        if ($filters !== '' && $filters !== []) {
+        if (! in_array($filters, [null, '', []], true)) {
             $grouped = true;
             if (is_string($filters)) {
                 $filters = [$filters];
