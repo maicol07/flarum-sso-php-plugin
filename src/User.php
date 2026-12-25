@@ -157,9 +157,10 @@ class User
         }
 
         // Set groups
-        foreach ($groups as $group) {
-            $this->relationships->groups[] = $group->attributes['nameSingular'];
-        }
+        $this->relationships->groups = array_values(array_map(
+            static fn (Item $group): string => $group->attributes['nameSingular'],
+            $groups
+        ));
 
         $this->relationships->clearDirty();
 

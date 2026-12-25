@@ -13,8 +13,8 @@ it('fetches the user on creation', function (): void {
         ->and($user->isAdmin)->toBeTrue()
         ->and($user->getAttributes())->toBe(['username' => 'bob', 'email' => 'bob@forum.test'])
         ->and($user->getDirtyAttributes())->toBe([])
-        // Known bug: the fetched groups are lost
-        ->and($user->getRelationships())->toBe([]);
+        ->and($user->getRelationships())->toBe(['groups' => ['Admin']])
+        ->and($user->getDirtyRelationships())->toBe([]);
 });
 
 it('marks as admin only the members of group 1', function (): void {
