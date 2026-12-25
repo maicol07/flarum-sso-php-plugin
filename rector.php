@@ -4,9 +4,7 @@
 
 declare(strict_types=1);
 
-use Rector\CodingStyle\Rector\Catch_\CatchExceptionNameMatchingTypeRector;
 use Rector\Config\RectorConfig;
-use Rector\Naming\Rector\ClassMethod\RenameParamToMatchTypeRector;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -23,8 +21,4 @@ return RectorConfig::configure()
         naming: true,
         instanceOf: true,
         earlyReturn: true,
-    )
-    ->withSkip([
-        RenameParamToMatchTypeRector::class,
-        CatchExceptionNameMatchingTypeRector::class,
-    ]);
+    );

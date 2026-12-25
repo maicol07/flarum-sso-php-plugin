@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 // Create the Flarum object with the required configuration. The parameters are explained in the class file (src/Flarum.php)
 use Maicol07\SSO\Flarum;
 

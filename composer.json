@@ -36,7 +36,7 @@
         "roave/security-advisories": "dev-latest",
         "vlucas/phpdotenv": "^5",
         "laravel/pint": "^1",
-        "rector/rector": "^2",
+        "rector/rector": "^2.9.7",
         "pestphp/pest": "^5.5"
     },
     "autoload": {
