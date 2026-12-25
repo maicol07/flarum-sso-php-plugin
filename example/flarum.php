@@ -17,5 +17,4 @@ $flarum = new Flarum([
     'password_token' => env('PASSWORD_TOKEN', 'NotSecureToken'),
     'remember' => $_POST['remember'] ?? false,
     'verify_ssl' => env('VERIFY_SSL', true),
-    'set_groups_admins' => env('SET_GROUPS_ADMINS', true),
 ]);

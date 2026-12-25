@@ -23,7 +23,6 @@ if (Arr::exists($_POST, 'username')) {
         // Let's add to it some groups (optional, only for demonstration)
         // First, let's add the Groups addon (note that the Groups class is imported at the top with the use statement)
         $flarum->loadAddon(Groups::class);
-        $flarum->setAddonProperties(Groups::class, ['set_groups_admins' => env('SET_GROUPS_ADMINS') ?? true]);
         // Then, add the groups (as an array) to the correct attribute in user relationships
         $flarum_user->relationships->groups = ['Premium', 'Novice'];
 
