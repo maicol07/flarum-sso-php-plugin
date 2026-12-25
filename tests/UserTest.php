@@ -69,10 +69,11 @@ it('fetches the user before updating it when the id is missing', function (): vo
     $user = flarum([userResponse(), userResponse()], $history)->user();
     $user->attributes->username = 'bob';
     $user->attributes->email = 'new@forum.test';
+    $user->relationships->groups = ['Premium'];
 
     expect($user->update())->toBeTrue()
-        // Known bug: the fetch discards the pending changes
-        ->and(sent($history[1])[2])->toBe(['data' => ['attributes' => []]]);
+        ->and(sent($history[1])[2])->toBe(['data' => ['attributes' => ['email' => 'new@forum.test']]])
+        ->and($user->getDirtyRelationships())->toBe(['groups' => ['Premium']]);
 });
 
 it('does not update a missing user', function (): void {

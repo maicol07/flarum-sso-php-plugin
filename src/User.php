@@ -3,6 +3,7 @@
 namespace Maicol07\SSO;
 
 use GuzzleHttp\Exception\ClientException;
+use Illuminate\Support\Arr;
 use Maicol07\Flarum\Api\Resource\Item;
 use Maicol07\SSO\User\Attributes;
 use Maicol07\SSO\User\Relationships;
@@ -50,8 +51,22 @@ class User
      */
     public function update(): bool
     {
-        if (($this->id === null || $this->id === 0) && ! $this->fetch()) {
-            return false;
+        if ($this->id === null || $this->id === 0) {
+            // The fetch overwrites the pending changes. The username is excluded since it's the search key, not a change
+            $attributes = Arr::except($this->getDirtyAttributes(), 'username');
+            $relationships = $this->getDirtyRelationships();
+
+            if (! $this->fetch()) {
+                return false;
+            }
+
+            foreach ($attributes as $name => $value) {
+                $this->attributes->$name = $value;
+            }
+
+            foreach ($relationships as $name => $value) {
+                $this->relationships->$name = $value;
+            }
         }
 
         $this->flarum->action_hook('before_update');
