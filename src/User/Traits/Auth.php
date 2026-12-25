@@ -37,11 +37,16 @@ trait Auth
         if (empty($token)) {
             // ...try to search the user...
             try {
-                $this->flarum->api->users($this->attributes->username)->request();
+                $user = $this->flarum->api->users($this->attributes->username)->request();
 
                 // Backward compatibility (create password based on username)
+                $password = $this->attributes->password;
                 $this->attributes->password = $this->createPassword();
                 $token = $this->getToken();
+
+                if (! empty($token) && $this->flarum->migrate_legacy_passwords && $this->replacePassword($user->id, $password)) {
+                    $token = $this->getToken();
+                }
             } catch (ClientException $e) {
                 // ...otherwise signup it
                 if (! $this->isNotFound($e)) {
@@ -109,6 +114,28 @@ trait Auth
     private function createPassword(): string
     {
         return hash('sha256', $this->attributes->username.$this->flarum->password_token);
+    }
+
+    /**
+     * Replace the password of the user on Flarum
+     *
+     * @return bool False if Flarum rejects the new password (e.g. too short), so the old one is still valid
+     */
+    private function replacePassword(int $id, string $password): bool
+    {
+        try {
+            $this->flarum->api->users($id)->patch(['attributes' => ['password' => $password]])->request();
+        } catch (ClientException $e) {
+            if ($e->getCode() === 422) {
+                return false;
+            }
+
+            throw $e;
+        }
+
+        $this->attributes->password = $password;
+
+        return true;
     }
 
     /**

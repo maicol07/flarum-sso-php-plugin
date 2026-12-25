@@ -42,6 +42,9 @@ class Flarum
     /** @var string */
     public $cookies_prefix;
 
+    /** Replace the legacy passwords, based on the username, with the current ones at login */
+    public bool $migrate_legacy_passwords;
+
     private ?User $user = null;
 
     /**
@@ -54,7 +57,8 @@ class Flarum
      *     password_token: string,
      *     remember?: bool,
      *     verify_ssl?: bool|string,
-     *     cookies_prefix?: string
+     *     cookies_prefix?: string,
+     *     migrate_legacy_passwords?: bool
      * } $config Options array. It accepts the following elements:
      *  - url: string - Flarum URL
      *  - root_domain: string - Main site or SSO system domain
@@ -63,6 +67,7 @@ class Flarum
      *  - remember: bool - Should the login be remembered (this equals to 5 years remember from last usage)? If false, token will be remembered only for 1 hour. Default: false
      *  - verify_ssl: bool|string - Verify SSL cert. More details on https://docs.guzzlephp.org/en/stable/request-options.html#verify. Default: true
      *  - cookies_prefix: string - String to prefix the cookie name when creating remember/auth tokens. Default: "flarum"
+     *  - migrate_legacy_passwords: bool - When a user logs in with the legacy password (based on the username and password_token), replace it on Flarum with the current one. From then on, the password changes must be sent to Flarum with update(). Default: false
      */
     public function __construct(array $config)
     {
@@ -90,6 +95,8 @@ class Flarum
         $this->remember = Arr::get($config, 'remember', false);
 
         $this->cookies_prefix = Arr::get($config, 'cookies_prefix', 'flarum');
+
+        $this->migrate_legacy_passwords = (bool) Arr::get($config, 'migrate_legacy_passwords', false);
 
         $this->initAddons();
     }

@@ -44,6 +44,29 @@ it('falls back to the legacy password when the user exists', function (): void {
         ->and(sent($history[3])[2]['password'])->toBe(hash('sha256', 'bobsecret'));
 });
 
+it('replaces the legacy password when the migration is enabled', function (): void {
+    $flarum = flarum([
+        userResponse(), new Response(401), userResponse(), json(['token' => 'old']), userResponse(), json(['token' => 'new']),
+    ], $history, ['migrate_legacy_passwords' => true]);
+    $user = $flarum->user('bob');
+    $user->attributes->password = 'pass';
+
+    expect($user->login())->toBeTrue()
+        ->and(sent($history[4]))->toBe(['PATCH', '/api/users/5', ['data' => ['attributes' => ['password' => 'pass']]]])
+        ->and(sent($history[5])[2]['password'])->toBe('pass')
+        ->and($_COOKIE)->toBe(['flarum_token' => 'new']);
+});
+
+it('keeps the legacy password when Flarum rejects the new one', function (): void {
+    $flarum = flarum([
+        userResponse(), new Response(401), userResponse(), json(['token' => 'old']), new Response(422),
+    ], $history, ['migrate_legacy_passwords' => true]);
+    $user = $flarum->user('bob');
+    $user->attributes->password = 'pass';
+
+    expect($user->login())->toBeTrue()->and($_COOKIE)->toBe(['flarum_token' => 'old']);
+});
+
 it('fails when the legacy password is rejected too', function (): void {
     $flarum = flarum([userResponse(), new Response(401), userResponse(), new Response(401)]);
     $user = $flarum->user('bob');
