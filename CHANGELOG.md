@@ -1,5 +1,398 @@
 # Changelog
 
+<a name="3.4.0"></a>
+## [3.4.0](https://github.com/maicol07/flarum-sso-php-plugin/compare/3.3.2...3.4.0)
+
+> Released on December 29, 2026
+
+### ✨ Features
+
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/f3d86557b8174ef576ff6af6d650638d2ffea8e8"><code>f3d8655</code></a> ✨ allow replacing the legacy passwords at login</summary>
+
+  > The legacy passwords are computable by who knows password_token. It is opt-in since, once replaced, the password changes must be sent to Flarum.
+
+  </details>
+
+### 🐛 Bug Fixes
+
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/47af2d571f1a071b2985dff2cabad9df0b7c5588"><code>47af2d5</code></a> 🐛 recognize the end of the users list</summary>
+
+  > getUsersList() crashed on the empty page after the last one. Without filters it now returns the whole users, as documented.
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/381eb280b3e650cb78dc4a8cd4d2d8915b41be66"><code>381eb28</code></a> 🐛 look the addons up by class name</summary>
+
+  > The class name was compared with the instances, so the addons with requirements never loaded and unloadAddon() and setAddonProperties() always acted on the first addon. They now throw an InvalidArgumentException when the addon is not loaded.
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/640da5ec5cfe846e1d5dc2d3489643924aeed593"><code>640da5e</code></a> 🐛 keep the pending changes when update() fetches the user</summary>
+
+  > Without a user id, the fetch overwrote the new attributes and relationships, so an empty update was sent.
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/fd6843bdded15b4525cbb3bc737987fc41e0cb1c"><code>fd6843b</code></a> 🐛 keep the groups of the fetched users</summary>
+
+  > They were appended to a temporary value, so the relationships were always empty.
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/12db5512fa55aab7cefdd37763506023727d7afd"><code>12db551</code></a> 🐛 store the id of the signed up users</summary>
+
+  > The Groups addon skips the users without an id, so the new ones got no groups on their first login.
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/d56cf224c3ebfeae919b0f5e09cd14152786b166"><code>d56cf22</code></a> 🐛 fire after_signup only once during login</summary>
+
+  > signup() already fires it.
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/1b7fd0fef6f6573a16e5087af47e5b829a6f2271"><code>1b7fd0f</code></a> 🐛 fail the login when there is no token after the signup</summary>
+
+  > It crashed with a TypeError while setting the cookie.
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/2f9fa0a546f6f11d9928cacbeee6691aa974777a"><code>2f9fa0a</code></a> 🐛 return the requested user from Flarum::user()</summary>
+
+  > It always returned the first one. The user performing an action becomes the current one, so that the addons act on it.
+
+  </details>
+- [`1b82ca8`](https://github.com/maicol07/flarum-sso-php-plugin/commit/1b82ca85391e70ac69c6339b3fdc89780dc18fb7) **example:** 🔒️ escape the output and delete the users only on POST
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/7ff21829d46d03c89100ea86bade58ab9fc9f5f3"><code>7ff2182</code></a> 🔒️ set the Secure flag of the cookies from the forum URL</summary>
+
+  > It followed verify_ssl, so disabling the certificate check also exposed the session cookies over HTTP.
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/57c215bf8a95361e1e35245f990af49bed31ad6a"><code>57c215b</code></a> 🐛 track the attributes changed in place</summary>
+
+  > Appending a group to a fetched user was not detected as a change, so it was never sent.
+
+  </details>
+- [`526190b`](https://github.com/maicol07/flarum-sso-php-plugin/commit/526190bd0dde5a39caf7f61ffc15a99735bdbdcf) 🐛 update the admin status on every fetch
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/df8c47d6de05388b54c46eb4bb126f52a60510cd"><code>df8c47d</code></a> <b>example:</b> 🔒️ let the users change only themselves</summary>
+
+  > Keep the logged in user in the session and protect the forms with a CSRF token.
+
+  </details>
+
+### 💄 UI & Style
+
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/6dff0ed53b0f5397df62a1a5643b6d069f929a8b"><code>6dff0ed</code></a> 🎨 format the code with Pint</summary>
+
+  > Pint now passes, so it is required by the release job.
+
+  </details>
+- [`9cb68b2`](https://github.com/maicol07/flarum-sso-php-plugin/commit/9cb68b2e76f647a874b2a748fe567e41d7d2854c) 🎨 apply the Rector 2.9.8 rules
+
+### ♻️ Code Refactoring
+
+- [`68a6080`](https://github.com/maicol07/flarum-sso-php-plugin/commit/68a6080e7f0bd8dc4bf194ecdfe40186641728c6) 🔥 remove dead code
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/6469c4bb47a105ced227693eed61ee2afcfae050"><code>6469c4b</code></a> ♻️ flatten the nested conditionals</summary>
+
+  > Extract the user not found check, repeated three times.
+
+  </details>
+
+### 📝 Docs changes
+
+- [`ff70886`](https://github.com/maicol07/flarum-sso-php-plugin/commit/ff7088679ff4ac822c93f2b2862f5825b957e73c) 📝 fix the property docblocks and type the private ones
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/84b946f5a2014bcafa3c686556eb8fbce7294bbc"><code>84b946f</code></a> <b>example:</b> 📝 drop the removed set_groups_admins option</summary>
+
+  > It has no effect and setting it raises a deprecation since PHP 8.2.
+
+  </details>
+- [`1d63fbd`](https://github.com/maicol07/flarum-sso-php-plugin/commit/1d63fbda93c90cdeb57d2287484562c4d611b165) 📝 fix the see tag of isSessionRemembered
+
+### ✅ Tests
+
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/d008a0fe9c9d6342c60f63b66e3d09bfa8e04272"><code>d008a0f</code></a> ✅ add characterization tests with Pest</summary>
+
+  > Cover the current behavior, known bugs included, and run the suite in the CI.
+
+  </details>
+
+### 👷 Building scripts changes
+
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/b9a8ff208c82234973187702e7eb6c8fcc9556a3"><code>b9a8ff2</code></a> 🔧 clean up the Composer manifest</summary>
+
+  > Declare guzzlehttp/guzzle, which is used directly, and drop ext-json and the redundant PSR-4 mappings.
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/685ac7db04fc8f623e8003118efbe9e85784366e"><code>685ac7d</code></a> <b>deps:</b> Bump lodash in &#x2F;documentation&#x2F;themes&#x2F;flarum</summary>
+
+  > Bumps [lodash](https://github.com/lodash/lodash) from 4.17.21 to 4.18.1.
+  > - [Release notes](https://github.com/lodash/lodash/releases)
+  > - [Commits](https://github.com/lodash/lodash/compare/4.17.21...4.18.1)
+  >
+  > ---
+  > updated-dependencies:
+  > - dependency-name: lodash
+  >   dependency-version: 4.18.1
+  >   dependency-type: indirect
+  > ...
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/f60ea0f53f1a962ef29c72774f6219f04fa7d4c1"><code>f60ea0f</code></a> <b>deps:</b> Bump fast-uri in &#x2F;documentation&#x2F;themes&#x2F;flarum</summary>
+
+  > Bumps [fast-uri](https://github.com/fastify/fast-uri) from 3.0.3 to 3.1.9.
+  > - [Release notes](https://github.com/fastify/fast-uri/releases)
+  > - [Commits](https://github.com/fastify/fast-uri/compare/v3.0.3...v3.1.9)
+  >
+  > ---
+  > updated-dependencies:
+  > - dependency-name: fast-uri
+  >   dependency-version: 3.1.9
+  >   dependency-type: indirect
+  > ...
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/d10b87db0eb861cbf74574978db3a9c604f98b03"><code>d10b87d</code></a> <b>deps:</b> Bump postcss in &#x2F;documentation&#x2F;themes&#x2F;flarum</summary>
+
+  > Bumps [postcss](https://github.com/postcss/postcss) from 8.4.49 to 8.5.33.
+  > - [Release notes](https://github.com/postcss/postcss/releases)
+  > - [Changelog](https://github.com/postcss/postcss/blob/main/CHANGELOG.md)
+  > - [Commits](https://github.com/postcss/postcss/compare/8.4.49...8.5.33)
+  >
+  > ---
+  > updated-dependencies:
+  > - dependency-name: postcss
+  >   dependency-version: 8.5.33
+  >   dependency-type: indirect
+  > ...
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/fb83c5b6494121bb1a598bf8df5de4eed3a2c72c"><code>fb83c5b</code></a> <b>deps:</b> Bump source-map-js in &#x2F;documentation&#x2F;themes&#x2F;flarum</summary>
+
+  > Bumps [source-map-js](https://github.com/7rulnik/source-map-js) from 1.2.1 to 1.2.2.
+  > - [Release notes](https://github.com/7rulnik/source-map-js/releases)
+  > - [Changelog](https://github.com/7rulnik/source-map-js/blob/main/CHANGELOG.md)
+  > - [Commits](https://github.com/7rulnik/source-map-js/compare/v1.2.1...v1.2.2)
+  >
+  > ---
+  > updated-dependencies:
+  > - dependency-name: source-map-js
+  >   dependency-version: 1.2.2
+  >   dependency-type: indirect
+  > ...
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/e10307ee29491e5def64dd09344fcf1435c54e11"><code>e10307e</code></a> <b>deps:</b> Bump postcss-selector-parser</summary>
+
+  > Bumps  and [postcss-selector-parser](https://github.com/postcss/postcss-selector-parser). These dependencies needed to be updated together.
+  >
+  > Updates `postcss-selector-parser` from 7.0.0 to 7.2.1
+  > - [Release notes](https://github.com/postcss/postcss-selector-parser/releases)
+  > - [Changelog](https://github.com/postcss/postcss-selector-parser/blob/main/CHANGELOG.md)
+  > - [Commits](https://github.com/postcss/postcss-selector-parser/compare/v7.0.0...7.2.1)
+  >
+  > Updates `postcss-selector-parser` from 6.0.13 to 6.1.6
+  > - [Release notes](https://github.com/postcss/postcss-selector-parser/releases)
+  > - [Changelog](https://github.com/postcss/postcss-selector-parser/blob/main/CHANGELOG.md)
+  > - [Commits](https://github.com/postcss/postcss-selector-parser/compare/v7.0.0...7.2.1)
+  >
+  > ---
+  > updated-dependencies:
+  > - dependency-name: postcss-selector-parser
+  >   dependency-version: 7.2.1
+  >   dependency-type: indirect
+  > - dependency-name: postcss-selector-parser
+  >   dependency-version: 6.1.6
+  >   dependency-type: indirect
+  > ...
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/4a836795c1d2cce2ca3f838fe139d8b9827cfc3e"><code>4a83679</code></a> <b>deps-dev:</b> Bump terser in &#x2F;documentation&#x2F;themes&#x2F;flarum</summary>
+
+  > Bumps [terser](https://github.com/terser/terser) from 5.36.0 to 5.51.4.
+  > - [Changelog](https://github.com/terser/terser/blob/master/CHANGELOG.md)
+  > - [Commits](https://github.com/terser/terser/compare/v5.36.0...v5.51.4)
+  >
+  > ---
+  > updated-dependencies:
+  > - dependency-name: terser
+  >   dependency-version: 5.51.4
+  >   dependency-type: indirect
+  > ...
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/cca09e3033b728813b9b72315425fa8980a05a60"><code>cca09e3</code></a> <b>deps-dev:</b> Bump js-yaml in &#x2F;documentation&#x2F;themes&#x2F;flarum</summary>
+
+  > Bumps [js-yaml](https://github.com/nodeca/js-yaml) from 4.1.0 to 4.3.3.
+  > - [Changelog](https://github.com/nodeca/js-yaml/blob/4.3.3/CHANGELOG.md)
+  > - [Commits](https://github.com/nodeca/js-yaml/compare/4.1.0...4.3.3)
+  >
+  > ---
+  > updated-dependencies:
+  > - dependency-name: js-yaml
+  >   dependency-version: 4.3.3
+  >   dependency-type: indirect
+  > ...
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/00636ea62dd57670db4330949604d6f55139a97d"><code>00636ea</code></a> <b>deps-dev:</b> Bump browserslist in &#x2F;documentation&#x2F;themes&#x2F;flarum</summary>
+
+  > Bumps [browserslist](https://github.com/browserslist/browserslist) from 4.24.2 to 4.29.6.
+  > - [Release notes](https://github.com/browserslist/browserslist/releases)
+  > - [Changelog](https://github.com/browserslist/browserslist/blob/main/CHANGELOG.md)
+  > - [Commits](https://github.com/browserslist/browserslist/compare/4.24.2...4.29.6)
+  >
+  > ---
+  > updated-dependencies:
+  > - dependency-name: browserslist
+  >   dependency-version: 4.29.6
+  >   dependency-type: indirect
+  > ...
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/07472d8b64c4d1511ac63ea17ceb04c3d5e785be"><code>07472d8</code></a> <b>deps:</b> Bump svgo in &#x2F;documentation&#x2F;themes&#x2F;flarum</summary>
+
+  > Bumps [svgo](https://github.com/svg/svgo) from 2.8.0 to 2.8.4.
+  > - [Release notes](https://github.com/svg/svgo/releases)
+  > - [Commits](https://github.com/svg/svgo/compare/v2.8.0...v2.8.4)
+  >
+  > ---
+  > updated-dependencies:
+  > - dependency-name: svgo
+  >   dependency-version: 2.8.4
+  >   dependency-type: indirect
+  > ...
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/6d27c4baa6a769672d047a827959c0289c8a7b76"><code>6d27c4b</code></a> <b>deps:</b> Bump nanoid in &#x2F;documentation&#x2F;themes&#x2F;flarum</summary>
+
+  > Bumps [nanoid](https://github.com/ai/nanoid) from 3.3.8 to 3.3.20.
+  > - [Release notes](https://github.com/ai/nanoid/releases)
+  > - [Changelog](https://github.com/ai/nanoid/blob/main/CHANGELOG.md)
+  > - [Commits](https://github.com/ai/nanoid/compare/3.3.8...3.3.20)
+  >
+  > ---
+  > updated-dependencies:
+  > - dependency-name: nanoid
+  >   dependency-version: 3.3.20
+  >   dependency-type: indirect
+  > ...
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/ed21d5e430f8cbcdb45ad38d906aa709932fb027"><code>ed21d5e</code></a> <b>deps-dev:</b> Bump @babel&#x2F;core in &#x2F;documentation&#x2F;themes&#x2F;flarum</summary>
+
+  > Bumps [@babel/core](https://github.com/babel/babel/tree/HEAD/packages/babel-core) from 7.26.0 to 7.29.17.
+  > - [Release notes](https://github.com/babel/babel/releases)
+  > - [Changelog](https://github.com/babel/babel/blob/main/CHANGELOG.md)
+  > - [Commits](https://github.com/babel/babel/commits/v7.29.17/packages/babel-core)
+  >
+  > ---
+  > updated-dependencies:
+  > - dependency-name: "@babel/core"
+  >   dependency-version: 7.29.17
+  >   dependency-type: direct:development
+  > ...
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/502c494083e044f0060f63ce9d2a48c93ad5562c"><code>502c494</code></a> <b>deps:</b> Bump brace-expansion in &#x2F;documentation&#x2F;themes&#x2F;flarum</summary>
+
+  > Bumps [brace-expansion](https://github.com/juliangruber/brace-expansion) from 1.1.11 to 1.1.22.
+  > - [Release notes](https://github.com/juliangruber/brace-expansion/releases)
+  > - [Commits](https://github.com/juliangruber/brace-expansion/compare/1.1.11...v1.1.22)
+  >
+  > ---
+  > updated-dependencies:
+  > - dependency-name: brace-expansion
+  >   dependency-version: 1.1.22
+  >   dependency-type: indirect
+  > ...
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/a66e963c7ed5e607fb910b03c8e5a3e07034518c"><code>a66e963</code></a> <b>deps-dev:</b> Bump @babel&#x2F;plugin-transform-modules-systemjs</summary>
+
+  > Bumps [@babel/plugin-transform-modules-systemjs](https://github.com/babel/babel/tree/HEAD/packages/babel-plugin-transform-modules-systemjs) from 7.25.9 to 7.29.18.
+  > - [Release notes](https://github.com/babel/babel/releases)
+  > - [Changelog](https://github.com/babel/babel/blob/main/CHANGELOG.md)
+  > - [Commits](https://github.com/babel/babel/commits/v7.29.18/packages/babel-plugin-transform-modules-systemjs)
+  >
+  > ---
+  > updated-dependencies:
+  > - dependency-name: "@babel/plugin-transform-modules-systemjs"
+  >   dependency-version: 7.29.17
+  >   dependency-type: indirect
+  > ...
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/faa2dd82b44ba2e804aa99be367faf86460e4d24"><code>faa2dd8</code></a> <b>deps-dev:</b> Bump webpack in &#x2F;documentation&#x2F;themes&#x2F;flarum</summary>
+
+  > Bumps [webpack](https://github.com/webpack/webpack) from 5.96.1 to 5.104.1.
+  > - [Release notes](https://github.com/webpack/webpack/releases)
+  > - [Changelog](https://github.com/webpack/webpack/blob/main/CHANGELOG.md)
+  > - [Commits](https://github.com/webpack/webpack/compare/v5.96.1...v5.104.1)
+  >
+  > ---
+  > updated-dependencies:
+  > - dependency-name: webpack
+  >   dependency-version: 5.104.1
+  >   dependency-type: direct:development
+  > ...
+
+  </details>
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/2f6cc1aa1faf115c4142d348b162706daaf0a242"><code>2f6cc1a</code></a> <b>deps:</b> Bump minimatch in &#x2F;documentation&#x2F;themes&#x2F;flarum</summary>
+
+  > Bumps [minimatch](https://github.com/isaacs/minimatch) from 3.0.4 to 3.1.5.
+  > - [Release notes](https://github.com/isaacs/minimatch/releases)
+  > - [Changelog](https://github.com/isaacs/minimatch/blob/main/changelog.md)
+  > - [Commits](https://github.com/isaacs/minimatch/compare/v3.0.4...v3.1.5)
+  >
+  > ---
+  > updated-dependencies:
+  > - dependency-name: minimatch
+  >   dependency-version: 3.1.5
+  >   dependency-type: indirect
+  > ...
+
+  </details>
+
+### 👷 CI changes
+
+- [`6d876f1`](https://github.com/maicol07/flarum-sso-php-plugin/commit/6d876f1e1bb91f5d2311c15ef42818337f70176a) 👷 move the CI to the maicol07/actions reusable workflows
+- [`f7c0e18`](https://github.com/maicol07/flarum-sso-php-plugin/commit/f7c0e18e858cb1a5d649500e161e49b4d2bbb2d2) 👷 add Dependabot updates
+- [`4c7569b`](https://github.com/maicol07/flarum-sso-php-plugin/commit/4c7569b1ca4ff37097422936f31150b6d2b0742a) 👷 add the quality jobs
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/3be705df945b98c1bbd6dd8ce0436b34e1706fce"><code>3be705d</code></a> 💚 support the current Rector release</summary>
+
+  > The skipped rules no longer exist and Rector fails on unknown ones.
+
+  </details>
+- [`3e0e553`](https://github.com/maicol07/flarum-sso-php-plugin/commit/3e0e5534cef05260af6b34598ad9d7bea49d3fac) 👷 move to maicol07/actions v2 and skip the checks on the release merge
+- [`55c2051`](https://github.com/maicol07/flarum-sso-php-plugin/commit/55c205181cf483905fa5b2bed223c2a06a1e5675) 👷 let Dependabot update every dependency ecosystem of the repo
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/6030f338cb9c588e76eb146c34a4e2dc05464cc6"><code>6030f33</code></a> 🐛 hold the release when a check was cancelled</summary>
+
+  > !failure() is false only for failed needs: a cancelled check let the release run.
+
+  </details>
+- [`8b25f54`](https://github.com/maicol07/flarum-sso-php-plugin/commit/8b25f5404e19e2025efdf07dc5756651ef4cb2a6) 👷 pass the Gemini key to the release job
+- <details><summary><a href="https://github.com/maicol07/flarum-sso-php-plugin/commit/da6ea15ff97fc6eded9c294a423b1d295db224c1"><code>da6ea15</code></a> 🔥 remove the custom domain step of the docs</summary>
+
+  > The Pages settings hold the domain: the CNAME file is ignored by the deploys from Actions.
+
+  </details>
+
+### Other changes
+
+- [`1bc7949`](https://github.com/maicol07/flarum-sso-php-plugin/commit/1bc794905a293104453943743f32032b389b292b) 🔧 skip the release commits in the changelog
+- [`b72664f`](https://github.com/maicol07/flarum-sso-php-plugin/commit/b72664fe8efcc8216c01cb0d7cc74a3417b3f803) 🔥 drop Renovate in favour of Dependabot
+
+### 🔀 Pull Requests
+
+- [`19051c4`](https://github.com/maicol07/flarum-sso-php-plugin/commit/19051c4c713c951fc158e5756c5218ca2e16ff8c) Merge pull request #62 from maicol07/dependabot/npm_and_yarn/documentation/themes/flarum/lodash-4.18.1
+- [`2d104c6`](https://github.com/maicol07/flarum-sso-php-plugin/commit/2d104c69c3b3d20ff17598d53090adf5881bf2e4) Merge pull request #49 from maicol07/dependabot/npm_and_yarn/documentation/themes/flarum/fast-uri-3.1.9
+- [`0ade268`](https://github.com/maicol07/flarum-sso-php-plugin/commit/0ade2682dd14896de3d7a9e5e4616c3b28e3fd91) Merge pull request #50 from maicol07/dependabot/npm_and_yarn/documentation/themes/flarum/postcss-8.5.33
+- [`3a8d790`](https://github.com/maicol07/flarum-sso-php-plugin/commit/3a8d79053fed68cc30b69251c438d55e7de55237) Merge pull request #51 from maicol07/dependabot/npm_and_yarn/documentation/themes/flarum/source-map-js-1.2.2
+- [`9c8cbd3`](https://github.com/maicol07/flarum-sso-php-plugin/commit/9c8cbd32502deecb9405fbecd9b50c7e282c3e5c) Merge pull request #52 from maicol07/dependabot/npm_and_yarn/documentation/themes/flarum/multi-e7c2962ad7
+- [`89b413f`](https://github.com/maicol07/flarum-sso-php-plugin/commit/89b413f83327f052dfcd0fd98d2094d0bc4cd84f) Merge pull request #54 from maicol07/dependabot/npm_and_yarn/documentation/themes/flarum/terser-5.51.4
+- [`a3ff131`](https://github.com/maicol07/flarum-sso-php-plugin/commit/a3ff131e2a665133a5f5f87e38488fd3d416e57b) Merge pull request #55 from maicol07/dependabot/npm_and_yarn/documentation/themes/flarum/js-yaml-4.3.3
+- [`1462a9d`](https://github.com/maicol07/flarum-sso-php-plugin/commit/1462a9df2cb899dd2418b8e468d830d270d05602) Merge pull request #56 from maicol07/dependabot/npm_and_yarn/documentation/themes/flarum/browserslist-4.29.6
+- [`447103f`](https://github.com/maicol07/flarum-sso-php-plugin/commit/447103f12112467508aedf6f637e3750ce78d9e6) Merge pull request #57 from maicol07/dependabot/npm_and_yarn/documentation/themes/flarum/svgo-2.8.4
+- [`9fee5f0`](https://github.com/maicol07/flarum-sso-php-plugin/commit/9fee5f0f7d7ad381b995d8bae3027186e8af8b4e) Merge pull request #58 from maicol07/dependabot/npm_and_yarn/documentation/themes/flarum/nanoid-3.3.20
+- [`7fa6af8`](https://github.com/maicol07/flarum-sso-php-plugin/commit/7fa6af8ce90225c018d119dfd196078465e81a80) Merge pull request #59 from maicol07/dependabot/npm_and_yarn/documentation/themes/flarum/babel/core-7.29.17
+- [`3ac1b37`](https://github.com/maicol07/flarum-sso-php-plugin/commit/3ac1b37c3c3eb6db86daded355d7b6cfada127c0) Merge pull request #60 from maicol07/dependabot/npm_and_yarn/documentation/themes/flarum/brace-expansion-1.1.22
+- [`f0888a2`](https://github.com/maicol07/flarum-sso-php-plugin/commit/f0888a277c1ed646986e3cb3626f97f62b3ad5cf) Merge pull request #61 from maicol07/dependabot/npm_and_yarn/documentation/themes/flarum/babel/plugin-transform-modules-systemjs-7.29.17
+- [`753ee37`](https://github.com/maicol07/flarum-sso-php-plugin/commit/753ee37865f8c0455f3ab8d59e7bcb2b84720d84) Merge pull request #63 from maicol07/dependabot/npm_and_yarn/documentation/themes/flarum/webpack-5.104.1
+- [`8426027`](https://github.com/maicol07/flarum-sso-php-plugin/commit/84260276dad21b69feec75b7e7f4915e263d488e) Merge pull request #64 from maicol07/dependabot/npm_and_yarn/documentation/themes/flarum/minimatch-3.1.5
+
 <a name="3.3.2"></a>
 ## [3.3.2](https://github.com/maicol07/flarum-sso-php-plugin/compare/3.3.1...3.3.2)
 
