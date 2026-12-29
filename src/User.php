@@ -63,11 +63,11 @@ class User
             }
 
             foreach ($attributes as $name => $value) {
-                $this->attributes->$name = $value;
+                $this->attributes->{$name} = $value;
             }
 
             foreach ($relationships as $name => $value) {
-                $this->relationships->$name = $value;
+                $this->relationships->{$name} = $value;
             }
         }
 
@@ -148,7 +148,7 @@ class User
 
         // Set attributes
         foreach ($user->attributes ?? [] as $attribute => $value) {
-            $this->attributes->$attribute = $value;
+            $this->attributes->{$attribute} = $value;
         }
 
         $this->attributes->clearDirty();

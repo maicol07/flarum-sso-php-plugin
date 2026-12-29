@@ -28,7 +28,7 @@ class Core
     /**
      * Load Addons hooks. If the addons require other addons loaded before it, then it will raise an exception
      */
-    public function load(): Core
+    public function load(): self
     {
         // Check required addons
         $required = [];
@@ -67,7 +67,7 @@ class Core
     /**
      * Unload Addons hooks
      */
-    public function unload(): Core
+    public function unload(): self
     {
         $this->manageHooks('remove');
 

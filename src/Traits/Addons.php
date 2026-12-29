@@ -49,7 +49,7 @@ trait Addons
     {
         $hook = $this->addons[$this->getAddonKey($addon)];
         foreach ($attributes as $key => $value) {
-            $hook->$key = $value;
+            $hook->{$key} = $value;
         }
 
         return $this;
