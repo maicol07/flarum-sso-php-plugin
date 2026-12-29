@@ -199,7 +199,7 @@ class Flarum
      *
      * @return bool|void
      *
-     * @see $remember
+     * @see Flarum::$remember
      *
      * @noinspection MissingReturnTypeInspection
      */
